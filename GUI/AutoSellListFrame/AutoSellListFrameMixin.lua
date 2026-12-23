@@ -6,6 +6,7 @@ local frame;
 KrowiV_AutoSellListFrameMixin = {};
 
 local sellingLoopInProgress = false;
+local vendorClosed = false; -- Set by MERCHANT_CLOSED: without a vendor UseContainerItem uses or equips the item
 local itemsToSell = {};
 local maxItemsToSell = nil;
 local itemsSoldCount = 0;
@@ -15,6 +16,10 @@ local DestroyQueue = {}; -- Holds items awaiting destruction
 local DestroyInProgress = false;
 
 function StartEventDrivenSellLoop(maxNumItems)
+    if not MerchantFrame:IsShown() then
+        return;
+    end
+
     if sellingLoopInProgress then
         print(addon.L["Selling in progress"]);
         return;
@@ -22,6 +27,7 @@ function StartEventDrivenSellLoop(maxNumItems)
 
     print(addon.L["Selling started"]);
     sellingLoopInProgress = true;
+    vendorClosed = false;
     itemsToSell = frame:GetItems();
     maxItemsToSell = maxNumItems or #itemsToSell;
     itemsSoldCount = 0;
@@ -85,7 +91,7 @@ function ProcessDestroyQueue()
 end
 
 function TriggerSellRound()
-    if #itemsToSell == 0 or itemsSoldCount >= maxItemsToSell then
+    if vendorClosed or #itemsToSell == 0 or itemsSoldCount >= maxItemsToSell then
         sellingLoopInProgress = false;
         if addon.Options.db.profile.AutoSell.PrintChatMessage then
             print(addon.L["x of y items sold"]:K_ReplaceVars{
@@ -121,6 +127,7 @@ end
 function KrowiV_AutoSellListFrameMixin:OnLoad()
     frame = self;
     self:SetScript("OnEvent", self.OnEvent);
+    self:RegisterEvent("MERCHANT_CLOSED");
     self:SetTitle(addon.L["Auto Sell List"]);
     self:SetIcon("Interface/Icons/Inv_Gizmo_03");
     self:SetListInfo(addon.L["Auto Sell List Info"]);
@@ -193,6 +200,8 @@ function KrowiV_AutoSellListFrameMixin:OnEvent(event, arg1, arg2)
         addon.Util.DelayFunction("MerchantFrame_UpdateBuybackInfo", 0.1, self.Update, self);
     elseif (event == "BAG_UPDATE_DELAYED" or event == "FORCED_CHECK") and sellingLoopInProgress then
         EvaluateSellRound(event);
+    elseif event == "MERCHANT_CLOSED" then
+        vendorClosed = true;
     end
 end
 
@@ -247,6 +256,9 @@ end
 
 local function ItemOnClick(self, button)
     if button == "LeftButton" then -- Sell item
+        if not MerchantFrame:IsShown() then -- The list also shows next to the settings
+            return;
+        end
         C_Container.UseContainerItem(self.ElementData.Bag, self.ElementData.Slot);
         if self.ElementData.IsSellable then
             frame:RemoveListItem(self.ElementData);

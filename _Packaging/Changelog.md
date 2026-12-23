@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 0.31
+### Fixed
+- Closing the vendor while the auto sell list is selling stops the sale, instead of using or equipping the items still in the list
+- Clicking an item in the auto sell list next to the settings no longer uses or equips it
+
 ## 0.30 - 2026-10-14
 ### Changed
 - Support for WoW 12.1.5
