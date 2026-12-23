@@ -67,8 +67,11 @@ StaticPopupDialogs["CONFIRM_DESTROY_ITEM"] = {
             StaticPopup_Show("CONFIRM_CURSOR_CLEAR", self.data.Name, nil, self.data);
             return;
         end
-        C_Container.PickupContainerItem(self.data.Bag, self.data.Slot);
-        DeleteCursorItem();
+        local info = C_Container.GetContainerItemInfo(self.data.Bag, self.data.Slot);
+        if info and info.hyperlink == self.data.Link then -- The bags can change while the question is open
+            C_Container.PickupContainerItem(self.data.Bag, self.data.Slot);
+            DeleteCursorItem();
+        end
         DestroyInProgress = false;
         addon.Util.DelayFunction("ProcessDestroyQueue", 0.2, ProcessDestroyQueue); -- Move to next item
     end,
