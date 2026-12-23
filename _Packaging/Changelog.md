@@ -1,6 +1,14 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 0.31
+### Fixed
+- Closing the vendor while the auto sell list is selling stops the sale, instead of using or equipping the items still in the list
+- Clicking an item in the auto sell list next to the settings no longer uses or equips it
+- Sell 12 Items sells at most 12 items, so all of them can be bought back
+- Confirming to destroy an item no longer destroys another item that moved to its bag slot in the meantime
+- Searching the item lists finds items when you type capital letters
+
 ## 0.30 - 2026-10-14
 ### Changed
 - Support for WoW 12.1.5

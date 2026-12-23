@@ -6,15 +6,22 @@ local frame;
 KrowiV_AutoSellListFrameMixin = {};
 
 local sellingLoopInProgress = false;
+local vendorClosed = false; -- Set by MERCHANT_CLOSED: without a vendor UseContainerItem uses or equips the item
 local itemsToSell = {};
 local maxItemsToSell = nil;
 local itemsSoldCount = 0;
+local itemsOfferedCount = 0; -- Offered to the vendor and given up on: a slow server can still sell them
+local itemsOffered = {};
 local itemsToSellPerRound = 5; -- Number of items to sell per round
 local itemRetryCounts = {};
 local DestroyQueue = {}; -- Holds items awaiting destruction
 local DestroyInProgress = false;
 
 function StartEventDrivenSellLoop(maxNumItems)
+    if not MerchantFrame:IsShown() then
+        return;
+    end
+
     if sellingLoopInProgress then
         print(addon.L["Selling in progress"]);
         return;
@@ -22,9 +29,12 @@ function StartEventDrivenSellLoop(maxNumItems)
 
     print(addon.L["Selling started"]);
     sellingLoopInProgress = true;
-    itemsToSell = frame:GetItems();
+    vendorClosed = false;
+    itemsToSell = {unpack(frame:GetItems())}; -- A copy: selling removes items from the list's own table
     maxItemsToSell = maxNumItems or #itemsToSell;
     itemsSoldCount = 0;
+    itemsOfferedCount = 0;
+    itemsOffered = {};
 
     TriggerSellRound();
 end
@@ -61,8 +71,11 @@ StaticPopupDialogs["CONFIRM_DESTROY_ITEM"] = {
             StaticPopup_Show("CONFIRM_CURSOR_CLEAR", self.data.Name, nil, self.data);
             return;
         end
-        C_Container.PickupContainerItem(self.data.Bag, self.data.Slot);
-        DeleteCursorItem();
+        local info = C_Container.GetContainerItemInfo(self.data.Bag, self.data.Slot);
+        if info and info.hyperlink == self.data.Link then -- The bags can change while the question is open
+            C_Container.PickupContainerItem(self.data.Bag, self.data.Slot);
+            DeleteCursorItem();
+        end
         DestroyInProgress = false;
         addon.Util.DelayFunction("ProcessDestroyQueue", 0.2, ProcessDestroyQueue); -- Move to next item
     end,
@@ -84,8 +97,13 @@ function ProcessDestroyQueue()
     StaticPopup_Show("CONFIRM_DESTROY_ITEM", item.Name, nil, item);
 end
 
+-- The items a round handles, never more than are still allowed (Sell 12 Items)
+local function GetRoundSize()
+    return math.min(itemsToSellPerRound, maxItemsToSell - itemsSoldCount - itemsOfferedCount, #itemsToSell);
+end
+
 function TriggerSellRound()
-    if #itemsToSell == 0 or itemsSoldCount >= maxItemsToSell then
+    if vendorClosed or #itemsToSell == 0 or itemsSoldCount + itemsOfferedCount >= maxItemsToSell then
         sellingLoopInProgress = false;
         if addon.Options.db.profile.AutoSell.PrintChatMessage then
             print(addon.L["x of y items sold"]:K_ReplaceVars{
@@ -97,7 +115,7 @@ function TriggerSellRound()
         return;
     end
 
-    for i = 1, math.min(itemsToSellPerRound, #itemsToSell) do
+    for i = 1, GetRoundSize() do
         local item = itemsToSell[i];
         local info = C_Container.GetContainerItemInfo(item.Bag, item.Slot);
         -- print(item.Link, info and info.hyperlink == item.Link, info and not info.isLocked)
@@ -107,6 +125,7 @@ function TriggerSellRound()
         end
         if item.IsSellable and info and info.hyperlink == item.Link and not info.isLocked then
             C_Container.UseContainerItem(item.Bag, item.Slot);
+            itemsOffered[item] = true;
         -- elseif info and info.isLocked and addon.Options.db.profile.AutoSell.PrintChatMessage then
         --     print("Item busy, deferring: " .. item.Link)
         end
@@ -121,6 +140,7 @@ end
 function KrowiV_AutoSellListFrameMixin:OnLoad()
     frame = self;
     self:SetScript("OnEvent", self.OnEvent);
+    self:RegisterEvent("MERCHANT_CLOSED");
     self:SetTitle(addon.L["Auto Sell List"]);
     self:SetIcon("Interface/Icons/Inv_Gizmo_03");
     self:SetListInfo(addon.L["Auto Sell List Info"]);
@@ -145,14 +165,14 @@ end
 function EvaluateSellRound(event)
     -- print(event, " - Checking items to sell...");
     local remaining = {};
-    local processCount = math.min(itemsToSellPerRound, #itemsToSell);
+    local processCount = GetRoundSize();
     for i = 1, processCount do
         local item = itemsToSell[i];
         if item then
             local info = C_Container.GetContainerItemInfo(item.Bag, item.Slot);
             local isGone = not info or info.hyperlink ~= item.Link;
             local isBusy = info and info.isLocked;
-            local id = item.Link;
+            local id = item; -- Not its link: equal stacks would share one count
 
             itemRetryCounts[id] = itemRetryCounts[id] or 0;
 
@@ -168,6 +188,9 @@ function EvaluateSellRound(event)
                     print("Skipping unsellable item: " .. item.Link);
                 end
             elseif itemRetryCounts[id] >= 10 then
+                if itemsOffered[item] then
+                    itemsOfferedCount = itemsOfferedCount + 1;
+                end
                 if addon.Options.db.profile.AutoSell.PrintChatMessage then
                     print("Skipping permanently after 10 failed attempts: " .. item.Link);
                 end
@@ -193,6 +216,8 @@ function KrowiV_AutoSellListFrameMixin:OnEvent(event, arg1, arg2)
         addon.Util.DelayFunction("MerchantFrame_UpdateBuybackInfo", 0.1, self.Update, self);
     elseif (event == "BAG_UPDATE_DELAYED" or event == "FORCED_CHECK") and sellingLoopInProgress then
         EvaluateSellRound(event);
+    elseif event == "MERCHANT_CLOSED" then
+        vendorClosed = true;
     end
 end
 
@@ -247,6 +272,9 @@ end
 
 local function ItemOnClick(self, button)
     if button == "LeftButton" then -- Sell item
+        if not MerchantFrame:IsShown() then -- The list also shows next to the settings
+            return;
+        end
         C_Container.UseContainerItem(self.ElementData.Bag, self.ElementData.Slot);
         if self.ElementData.IsSellable then
             frame:RemoveListItem(self.ElementData);

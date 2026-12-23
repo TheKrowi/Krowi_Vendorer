@@ -98,7 +98,7 @@ function KrowiV_ScrollableListMixin:OnSearchTextChanged()
     dataProvider:ReverseForEach(
         function(elementData)
             -- print(elementData.Name, self:GetText(), string.find(elementData.Name, self:GetText(), 1, true), #dataProvider:GetCollection())
-            if not string.find(elementData.Name:lower(), self:GetText(), 1, true) then
+            if not string.find(elementData.Name:lower(), self:GetText():lower(), 1, true) then
                 dataProvider:Remove(elementData);
             end
         end
