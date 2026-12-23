@@ -60,7 +60,8 @@ Match the file you are editing; this repo's style is older than Krowi_Achievemen
 ## Known debt (verified 2026-10-14)
 
 - The item tooltip registers only when `addon.IsDragonflightRetail` (major version 10), so it never runs on 11.x or 12.x (`GUI/ItemTooltip/ItemTooltip.lua:194`).
-- The sell loop handles `BAG_UPDATE_DELAYED` but never registers it, so only the 0.2 s timer drives it; `itemsToSell` is the data provider's own collection, which `RemoveListItem` changes during the first round.
+- The sell loop handles `BAG_UPDATE_DELAYED` but never registers it, so only the 0.2 s timer drives it.
+- After a search in an item list, the next key brings back rows already sold (`GUI/ScrollableList/ScrollableListMixin.lua`, `TempCollection`), and a click on a row sells whatever is in its bag slot without checking the item (`ItemOnClick`) (found 2026-12-23).
 - `JunkListFrameMixin.lua` and `IgnoreListFrameMixin.lua` keep one file-level `frame` that every frame's `OnLoad` overwrites.
 - `README.md` and `_Packaging/Description.md` advertise an "Item name" criterion that does not exist.
 - `Options/AutoJunk.lua` is loaded (`Options/Files.xml`) but is an empty stub: its options table is commented out and `RegisterOptionsTable` and `PostLoad` do nothing.

@@ -10,6 +10,8 @@ local vendorClosed = false; -- Set by MERCHANT_CLOSED: without a vendor UseConta
 local itemsToSell = {};
 local maxItemsToSell = nil;
 local itemsSoldCount = 0;
+local itemsOfferedCount = 0; -- Offered to the vendor and given up on: a slow server can still sell them
+local itemsOffered = {};
 local itemsToSellPerRound = 5; -- Number of items to sell per round
 local itemRetryCounts = {};
 local DestroyQueue = {}; -- Holds items awaiting destruction
@@ -31,6 +33,8 @@ function StartEventDrivenSellLoop(maxNumItems)
     itemsToSell = {unpack(frame:GetItems())}; -- A copy: selling removes items from the list's own table
     maxItemsToSell = maxNumItems or #itemsToSell;
     itemsSoldCount = 0;
+    itemsOfferedCount = 0;
+    itemsOffered = {};
 
     TriggerSellRound();
 end
@@ -95,11 +99,11 @@ end
 
 -- The items a round handles, never more than are still allowed (Sell 12 Items)
 local function GetRoundSize()
-    return math.min(itemsToSellPerRound, maxItemsToSell - itemsSoldCount, #itemsToSell);
+    return math.min(itemsToSellPerRound, maxItemsToSell - itemsSoldCount - itemsOfferedCount, #itemsToSell);
 end
 
 function TriggerSellRound()
-    if vendorClosed or #itemsToSell == 0 or itemsSoldCount >= maxItemsToSell then
+    if vendorClosed or #itemsToSell == 0 or itemsSoldCount + itemsOfferedCount >= maxItemsToSell then
         sellingLoopInProgress = false;
         if addon.Options.db.profile.AutoSell.PrintChatMessage then
             print(addon.L["x of y items sold"]:K_ReplaceVars{
@@ -121,6 +125,7 @@ function TriggerSellRound()
         end
         if item.IsSellable and info and info.hyperlink == item.Link and not info.isLocked then
             C_Container.UseContainerItem(item.Bag, item.Slot);
+            itemsOffered[item] = true;
         -- elseif info and info.isLocked and addon.Options.db.profile.AutoSell.PrintChatMessage then
         --     print("Item busy, deferring: " .. item.Link)
         end
@@ -167,7 +172,7 @@ function EvaluateSellRound(event)
             local info = C_Container.GetContainerItemInfo(item.Bag, item.Slot);
             local isGone = not info or info.hyperlink ~= item.Link;
             local isBusy = info and info.isLocked;
-            local id = item.Link;
+            local id = item; -- Not its link: equal stacks would share one count
 
             itemRetryCounts[id] = itemRetryCounts[id] or 0;
 
@@ -183,6 +188,9 @@ function EvaluateSellRound(event)
                     print("Skipping unsellable item: " .. item.Link);
                 end
             elseif itemRetryCounts[id] >= 10 then
+                if itemsOffered[item] then
+                    itemsOfferedCount = itemsOfferedCount + 1;
+                end
                 if addon.Options.db.profile.AutoSell.PrintChatMessage then
                     print("Skipping permanently after 10 failed attempts: " .. item.Link);
                 end
