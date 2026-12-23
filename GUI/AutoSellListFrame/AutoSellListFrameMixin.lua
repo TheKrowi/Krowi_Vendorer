@@ -28,7 +28,7 @@ function StartEventDrivenSellLoop(maxNumItems)
     print(addon.L["Selling started"]);
     sellingLoopInProgress = true;
     vendorClosed = false;
-    itemsToSell = frame:GetItems();
+    itemsToSell = {unpack(frame:GetItems())}; -- A copy: selling removes items from the list's own table
     maxItemsToSell = maxNumItems or #itemsToSell;
     itemsSoldCount = 0;
 
@@ -90,6 +90,11 @@ function ProcessDestroyQueue()
     StaticPopup_Show("CONFIRM_DESTROY_ITEM", item.Name, nil, item);
 end
 
+-- The items a round handles, never more than are still allowed (Sell 12 Items)
+local function GetRoundSize()
+    return math.min(itemsToSellPerRound, maxItemsToSell - itemsSoldCount, #itemsToSell);
+end
+
 function TriggerSellRound()
     if vendorClosed or #itemsToSell == 0 or itemsSoldCount >= maxItemsToSell then
         sellingLoopInProgress = false;
@@ -103,7 +108,7 @@ function TriggerSellRound()
         return;
     end
 
-    for i = 1, math.min(itemsToSellPerRound, #itemsToSell) do
+    for i = 1, GetRoundSize() do
         local item = itemsToSell[i];
         local info = C_Container.GetContainerItemInfo(item.Bag, item.Slot);
         -- print(item.Link, info and info.hyperlink == item.Link, info and not info.isLocked)
@@ -152,7 +157,7 @@ end
 function EvaluateSellRound(event)
     -- print(event, " - Checking items to sell...");
     local remaining = {};
-    local processCount = math.min(itemsToSellPerRound, #itemsToSell);
+    local processCount = GetRoundSize();
     for i = 1, processCount do
         local item = itemsToSell[i];
         if item then
