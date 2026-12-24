@@ -61,6 +61,7 @@ Before an in-game check, run the kit's `Deploy.ps1 -WhatIf` and deploy, then `/r
 
 - The item tooltip registers only when `addon.IsDragonflightRetail` (major version 10), so it never runs on 11.x or 12.x (`GUI/ItemTooltip/ItemTooltip.lua:194`).
 - The sell loop handles `BAG_UPDATE_DELAYED` but never registers it, so only the 0.2 s timer drives it.
+- On the Ignore List and Junk List tabs the vendor window's filter button lies over the right search box, and so does the search box of Krowi's Extended Vendor UI, which covers it whole; the auto sell list's search box lies over its hint text (found 2026-12-24).
 - `JunkListFrameMixin.lua` and `IgnoreListFrameMixin.lua` keep one file-level `frame` that every frame's `OnLoad` overwrites.
 - Six texts used in code are missing from `enUS.lua`, so they cannot be translated: the four list hints ("Left-click an item to add it to the ignore list." and its like) and the two tooltip verdicts. `enUS.lua` also keeps 9 texts no code uses.
 - The tooltip post-call reads `profile.Tooltip.ShowAutoSellRules`, which has no default and no setting: it would error once the tooltip registers again (found 2026-12-24).
