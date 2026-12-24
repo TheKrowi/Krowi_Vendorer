@@ -1,13 +1,6 @@
 -- [[ Namespaces ]] --
 local _, addon = ...;
 
-function addon.GetPartialItemInfo(id)
-    local itemName, _, itemQuality, _, _, _, _, _, _, itemTexture, _, _, _, _, _, _, _ = C_Item.GetItemInfo(id);
-    local hex = select(4, C_Item.GetItemQualityColor(itemQuality)); -- Error here the first time we open the window, data not yet available?
-    local color = CreateColorFromHexString(hex);
-    return itemTexture, color, itemName;
-end
-
 local function AddCharToSavedData(playerGUID)
     if not KrowiV_SavedData.Characters then
         KrowiV_SavedData.Characters = {};
@@ -44,7 +37,7 @@ function addon.GetItemInfo(bag, slot, item)
         Bag = bag,
         Slot = slot,
         Link = link,
-        ItemLevel = itemLevel, -- item:GetCurrentItemLevel(),
+        ItemLevel = itemLevel,
         ItemTypeId = classID,
         ItemSubTypeId = subclassID,
         BindType = bindType,

@@ -118,7 +118,6 @@ function TriggerSellRound()
     for i = 1, GetRoundSize() do
         local item = itemsToSell[i];
         local info = C_Container.GetContainerItemInfo(item.Bag, item.Slot);
-        -- print(item.Link, info and info.hyperlink == item.Link, info and not info.isLocked)
         if not item.IsSellable then
             table.insert(DestroyQueue, item);
             addon.Util.DelayFunction("ProcessDestroyQueue", 0.2, ProcessDestroyQueue);
@@ -126,8 +125,6 @@ function TriggerSellRound()
         if item.IsSellable and info and info.hyperlink == item.Link and not info.isLocked then
             C_Container.UseContainerItem(item.Bag, item.Slot);
             itemsOffered[item] = true;
-        -- elseif info and info.isLocked and addon.Options.db.profile.AutoSell.PrintChatMessage then
-        --     print("Item busy, deferring: " .. item.Link)
         end
     end
 
@@ -146,7 +143,6 @@ function KrowiV_AutoSellListFrameMixin:OnLoad()
     self:SetListInfo(addon.L["Auto Sell List Info"]);
     self.Button1:SetText(addon.L["Sell All Items"]);
     self.Button1:SetScript("OnClick", function()
-        -- StartSellingThreads(5);
         StartEventDrivenSellLoop();
     end);
     self.Button1:SetScript("OnEnter", function(selfFunc)
@@ -163,7 +159,6 @@ function KrowiV_AutoSellListFrameMixin:OnLoad()
 end
 
 function EvaluateSellRound(event)
-    -- print(event, " - Checking items to sell...");
     local remaining = {};
     local processCount = GetRoundSize();
     for i = 1, processCount do
@@ -171,7 +166,6 @@ function EvaluateSellRound(event)
         if item then
             local info = C_Container.GetContainerItemInfo(item.Bag, item.Slot);
             local isGone = not info or info.hyperlink ~= item.Link;
-            local isBusy = info and info.isLocked;
             local id = item; -- Not its link: equal stacks would share one count
 
             itemRetryCounts[id] = itemRetryCounts[id] or 0;
@@ -197,9 +191,6 @@ function EvaluateSellRound(event)
             else
                 itemRetryCounts[id] = itemRetryCounts[id] + 1;
                 table.insert(remaining, item);
-                if isBusy and addon.Options.db.profile.AutoSell.PrintChatMessage then
-                    -- print("Retry " .. itemRetryCounts[id] .. " for busy item: " .. item.Link);
-                end
             end
         end
     end
@@ -285,7 +276,6 @@ local function ItemOnClick(self, button)
         frame:RemoveListItem(self.ElementData);
         KrowiV_EmbeddedIgnoreListFrame:Update();
         KrowiV_EmbeddedJunkListFrame:Update();
-        -- Update Ignore List here
     end
 end
 

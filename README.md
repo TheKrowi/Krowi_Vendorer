@@ -8,7 +8,6 @@ Vendorer helps you manage your inventory when selling to vendors by giving you c
 - **Ignore List**: Add items you never want to sell so they're always protected.
 - **Junk List**: Add items you always want to sell for quick cleanup.
 - **Auto Sell Rules**: Create powerful custom rules to automatically sell items based on:
-  - Item name
   - Item quality (poor, common, uncommon, etc.)
   - Item type (armor, weapons, consumables, etc.)
   - Inventory type (head, chest, legs, etc.)

@@ -6,7 +6,6 @@ KrowiV_DualItemListFrameMixin = {};
 
 function KrowiV_DualItemListFrameMixin:OnLoad()
     ButtonFrameTemplate_HidePortrait(self);
-    -- self.AddButton:RegisterCallback("OnClick", self.RightFrame.ListFrame.AppendListItem, self.RightFrame.ListFrame);
 end
 
 function KrowiV_DualItemListFrameMixin:SetIcon(icon)

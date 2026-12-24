@@ -28,10 +28,6 @@
 
 Libs\Files.xml
 
-API.lua
-
-Plugins\Files.xml
-
 Localization\Files.xml
 
 Krowi_Vendorer.lua
