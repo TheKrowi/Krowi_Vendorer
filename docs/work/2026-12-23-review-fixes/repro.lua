@@ -109,7 +109,9 @@ local provider = { GetCollection = function() return shown end, Flush = function
     InsertTable = function(_, t) for _, v in ipairs(t) do table.insert(shown, v) end end,
     ReverseForEach = function(_, fn) for i = #shown, 1, -1 do fn(shown[i]) end end,
     Remove = function(_, d) for i, v in ipairs(shown) do if v == d then table.remove(shown, i) return end end end }
-e.KrowiV_ScrollableListMixin.OnSearchTextChanged({ GetText = function() return "HOLIDAY" end,
-    GetParent = function() return { DataProvider = provider } end })
+local box = { GetText = function() return "HOLIDAY" end }
+local list = setmetatable({ DataProvider = provider, Items = { shown[1], shown[2] }, SearchBox = box }, { __index = e.KrowiV_ScrollableListMixin })
+box.GetParent = function() return list end
+e.KrowiV_ScrollableListMixin.OnSearchTextChanged(box)
 Check("search in capitals: items found", #shown, 1)
 os.exit(failed == 0 and 0 or 1)

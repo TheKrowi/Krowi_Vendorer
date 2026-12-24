@@ -4,6 +4,7 @@ local _, addon = ...;
 KrowiV_ScrollableListMixin = {};
 
 function KrowiV_ScrollableListMixin:OnLoad()
+    self.Items = {}; -- Every item of the list; the data provider holds the ones that match the search
     self.DataProvider = CreateDataProvider();
     self.DataProvider:SetSortComparator(function (a, b) return a.Name < b.Name end, true);
 
@@ -53,11 +54,15 @@ function KrowiV_ScrollableListMixin:AppendListItem(link, icon, color, name, onCl
         IsSellable = isSellable
     };
 
-    self.DataProvider:Insert(elementData);
-    self.DataProvider:Sort();
+    table.insert(self.Items, elementData);
+    if self:MatchesSearch(elementData) then
+        self.DataProvider:Insert(elementData);
+        self.DataProvider:Sort();
+    end
 end
 
 function KrowiV_ScrollableListMixin:RemoveListItem(elementData)
+    tDeleteItem(self.Items, elementData);
     local index = self.DataProvider:FindIndex(elementData);
     if not index then
         return;
@@ -74,40 +79,35 @@ function KrowiV_ScrollableListMixin:RegisterListItemsForClicks(...)
 end
 
 function KrowiV_ScrollableListMixin:ClearListItems()
+    self.Items = {};
     self.DataProvider:Flush();
 end
 
+-- The items shown, so only the matches during a search
 function KrowiV_ScrollableListMixin:GetItems()
     return self.DataProvider:GetCollection();
 end
 
-function KrowiV_ScrollableListMixin:OnSearchTextChanged()
-    local dataProvider = self:GetParent().DataProvider;
-    -- print("OnSearchTextChanged()", self:GetText())
-    -- if strlen(self:GetText()) <= 0 then
-    --     dataProvider:Flush();
-    --     dataProvider:InsertTable(tempCollection);
-    --     return;
-    -- end
-    -- print("doing more")
-    self.TempCollection = self.TempCollection or dataProvider:GetCollection();
-    -- print(#tempCollection)
-    dataProvider:Flush();
-    dataProvider:InsertTable(self.TempCollection);
-    -- print(#dataProvider:GetCollection())
-    dataProvider:ReverseForEach(
-        function(elementData)
-            -- print(elementData.Name, self:GetText(), string.find(elementData.Name, self:GetText(), 1, true), #dataProvider:GetCollection())
-            if not string.find(elementData.Name:lower(), self:GetText():lower(), 1, true) then
-                dataProvider:Remove(elementData);
-            end
+function KrowiV_ScrollableListMixin:MatchesSearch(elementData)
+    return string.find(elementData.Name:lower(), self.SearchBox:GetText():lower(), 1, true) ~= nil;
+end
+
+function KrowiV_ScrollableListMixin:ApplySearch()
+    local matches = {};
+    for _, elementData in ipairs(self.Items) do
+        if self:MatchesSearch(elementData) then
+            table.insert(matches, elementData);
         end
-    );
-    -- KrowiV_AutoSellListFrame:Update();
+    end
+    self.DataProvider:Flush();
+    self.DataProvider:InsertTable(matches);
+end
+
+-- These two run on the search box, a child of the list
+function KrowiV_ScrollableListMixin:OnSearchTextChanged()
+    self:GetParent():ApplySearch();
 end
 
 function KrowiV_ScrollableListMixin:ClearSearch()
-    -- print("ClearSearch()")
     self:SetText("");
-    self.TempCollection = nil;
 end
