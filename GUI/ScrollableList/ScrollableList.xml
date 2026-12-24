@@ -16,7 +16,7 @@
                     <Anchor point="BOTTOMRIGHT" relativeKey="$parent" relativePoint="TOPRIGHT" x="0" y="0"/>
                 </Anchors>
                 <Scripts>
-                    <OnTextChanged method="OnSearchTextChanged"/>
+                    <OnTextChanged inherit="append" method="OnSearchTextChanged"/>
                     <OnHide method="ClearSearch"/>
                 </Scripts>
             </EditBox>

@@ -145,13 +145,6 @@ function KrowiV_AutoSellListFrameMixin:OnLoad()
     self.Button1:SetScript("OnClick", function()
         StartEventDrivenSellLoop();
     end);
-    self.Button1:SetScript("OnEnter", function(selfFunc)
-        GameTooltip:SetOwner(selfFunc, "ANCHOR_RIGHT");
-        GameTooltip:AddLine("Click: Sell all items");
-        GameTooltip:AddLine("Shift-Click: Sell max 12 items (safe mode)");
-        GameTooltip:AddLine("Lines to show the number of currencies this will give you");
-        GameTooltip:Show();
-    end);
     self.Button2:SetText(addon.L["Sell 12 Items"]);
     self.Button2:SetScript("OnClick", function()
         StartEventDrivenSellLoop(12);
@@ -264,6 +257,11 @@ end
 local function ItemOnClick(self, button)
     if button == "LeftButton" then -- Sell item
         if not MerchantFrame:IsShown() then -- The list also shows next to the settings
+            return;
+        end
+        local info = C_Container.GetContainerItemInfo(self.ElementData.Bag, self.ElementData.Slot);
+        if not info or info.hyperlink ~= self.ElementData.Link then -- The item moved or is gone since the list was made
+            frame:Update();
             return;
         end
         C_Container.UseContainerItem(self.ElementData.Bag, self.ElementData.Slot);

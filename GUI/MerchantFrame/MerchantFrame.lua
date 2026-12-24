@@ -5,9 +5,18 @@ local merchantFrame = addon.GUI.MerchantFrame;
 
 local originalWidth, originalHeight = MerchantFrame:GetSize();
 
+-- Never the list of the open tab: hiding it empties its search boxes
+local function HideListsOfOtherTabs()
+	if MerchantFrame.selectedTab ~= 3 then
+		KrowiV_EmbeddedIgnoreListFrame:Hide();
+	end
+	if MerchantFrame.selectedTab ~= 4 then
+		KrowiV_EmbeddedJunkListFrame:Hide();
+	end
+end
+
 hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function()
-	KrowiV_EmbeddedJunkListFrame:Hide();
-	KrowiV_EmbeddedIgnoreListFrame:Hide();
+	HideListsOfOtherTabs();
 	if not KrowiEVU_MerchantItemsContainer then
 		MerchantFrame:SetSize(originalWidth, originalHeight);
 	end
@@ -19,8 +28,7 @@ hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function()
 end);
 
 hooksecurefunc("MerchantFrame_UpdateBuybackInfo", function()
-	KrowiV_EmbeddedJunkListFrame:Hide();
-	KrowiV_EmbeddedIgnoreListFrame:Hide();
+	HideListsOfOtherTabs();
 	if not KrowiEVU_MerchantItemsContainer then
 		MerchantFrame:SetSize(originalWidth, originalHeight);
 	end
