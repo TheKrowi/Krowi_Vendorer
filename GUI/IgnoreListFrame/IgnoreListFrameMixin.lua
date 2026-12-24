@@ -8,10 +8,6 @@ KrowiV_IgnoreListFrameMixin = {};
 
 function KrowiV_IgnoreListFrameMixin_OnLoad(self)
     frame = self;
-    -- self:SetScript("OnEvent", self.OnEvent);
-    -- self:SetTitle(addon.L["Auto Sell List"]);
-    -- self:SetIcon("Interface/Icons/Inv_Gizmo_03");
-    -- self:SetListInfo(addon.L["Auto Sell List Info"]);
 end
 
 function KrowiV_IgnoreListFrameMixin:OnEvent(event, arg1, arg2)

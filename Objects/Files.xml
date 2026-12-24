@@ -2,7 +2,6 @@
     <Script file="Objects.lua" />
     <Script file="DualItemListSide.lua" />
     <Script file="Scope.lua" />
-    <Script file="InstanceType.lua" />
     <Script file="EqualityOperator.lua" />
     <Script file="ItemQuality.lua" />
     <Script file="InventoryType.lua" />

@@ -118,12 +118,6 @@ options.OptionsTable.args["General"] = {
                             set = function(_, value) addon.Options.db.profile.Debug.TooltipShowItemInfo = value; end
                         },
                         Blank1 = {order = OrderPP(), type = "description", width = AdjustedWidth(2), name = ""},
-                        -- ScreenshotMode = {
-                        --     order = OrderPP(), type = "execute",
-                        --     name = addon.L["Screenshot Mode"],
-                        --     desc = addon.L["Screenshot Mode Desc"],
-                        --     func = HandleScreenshotMode
-                        -- },
                         AutoSellPrintChatMessage = {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(),
                             name = addon.L["AutoSellPrintChatMessage"],
@@ -131,20 +125,6 @@ options.OptionsTable.args["General"] = {
                             get = function() return addon.Options.db.profile.AutoSell.PrintChatMessage; end,
                             set = function(_, value) addon.Options.db.profile.AutoSell.PrintChatMessage = value; end
                         },
-                        -- Blank2 = {order = OrderPP(), type = "description", width = AdjustedWidth(), name = ""},
-                        -- ExportCriteria = {
-                        --     order = OrderPP(), type = "execute",
-                        --     name = addon.L["Export Criteria"],
-                        --     desc = addon.L["Export Criteria Desc"],
-                        --     func = ExportCriteria
-                        -- },
-                        -- ShowPlaceholdersFilter = {
-                        --     order = OrderPP(), type = "toggle", width = AdjustedWidth(),
-                        --     name = addon.L["Show placeholders filter"],
-                        --     desc = addon.L["Show placeholders filter Desc"]:AddDefaultValueText_KAF("ShowPlaceholdersFilter"),
-                        --     get = function() return addon.Options.db.profile.ShowPlaceholdersFilter; end,
-                        --     set = function() addon.Options.db.profile.ShowPlaceholdersFilter = not addon.Options.db.profile.ShowPlaceholdersFilter; end
-                        -- }
                     }
                 }
             }

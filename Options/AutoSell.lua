@@ -199,7 +199,6 @@ do -- [[ ItemType ]]
                             ItemTypeTypeSet(rule, _itemType, value);
                         end
                     end,
-                    -- disabled = function() return rule.IsPreset; end
                 },
                 CheckSubType = {
                     order = OrderPP(), type = "toggle", width = AdjustedWidth(0.8),
@@ -235,7 +234,6 @@ do -- [[ ItemType ]]
                     end,
                     control = "Dropdown",
                     hidden = function() return not _itemType.SubTypes; end,
-                    -- disabled = function() return rule.IsPreset; end
                 },
                 AtLeastOneItemSubTypeMustBeSelected = {
                     order = OrderPP(), type = "description", width = "full",
@@ -322,7 +320,6 @@ do -- [[ Condition ]]
                 end
             end,
             control = "Dropdown",
-            -- disabled = function() return rule.IsPreset; end
         });
     end
 
@@ -341,7 +338,6 @@ do -- [[ Condition ]]
                 end
             end,
             control = "Dropdown",
-            -- disabled = function() return rule.IsPreset; end
         });
     end
 
@@ -391,7 +387,6 @@ do -- [[ Condition ]]
                             ConditionCriteriaTypeSet(scopeName, rule, condition, value);
                         end
                     end,
-                    -- disabled = function() return rule.IsPreset; end
                 },
                 DeleteCondition = {
                     order = OrderPP(), type = "execute", width = AdjustedWidth(0.4),
@@ -414,7 +409,7 @@ do -- [[ Condition ]]
     end
     autoSell.AddConditionTable = AddConditionTable;
 
-    function AddNewConditionFunc(scopeName, rule)
+    local function AddNewConditionFunc(scopeName, rule)
         local condition = autoSellRule.AddNewCondition(rule);
         AddConditionTable(scopeName, rule, condition);
         return condition;
@@ -450,9 +445,6 @@ local function AddUnusableEquipmentRule(_scope)
     -- Data taken from https://wowpedia.fandom.com/wiki/Proficiency
     local rules = GetRules(_scope);
     local rule, isNew = autoSellRule.CreateNewRule(rules, "Rule-UnusableEquipment", addon.L["Unusable Equipment"] .. " (Preset)");
-    -- if isNew then
-    --     rule.IsDisabled = true;
-    -- end
     rule.IsDisabled = false; -- Do not disable this rule for now
     rule.IsPreset = true;
     rule.ItemTypes = nil;
@@ -589,14 +581,6 @@ options.OptionsTable.args["AutoSell"] = {
             order = OrderPP(), type = "group",
             name = addon.L["Tooltip"],
             args = {
-                -- LevelsOfDetails = {
-                --     order = OrderPP(), type = "select", width = AdjustedWidth(),
-                --     name = addon.L["Levels of details"],
-                --     desc = addon.L["Levels of details Desc"]:KV_AddDefaultValueText("AutoSell.Operator", addon.Operators),
-                --     values = addon.Operators,
-                --     get = function() return KrowiV_SavedData.Operator; end,
-                --     set = function(_, value) KrowiV_SavedData.Operator = value; end
-                -- },
                 LevelsOfDetails = {
                     order = OrderPP(), type = "description", width = AdjustedWidth(), fontSize = "medium",
                     name = addon.L["Levels of details"]
