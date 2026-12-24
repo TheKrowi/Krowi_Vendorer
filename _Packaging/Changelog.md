@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file.
 - Confirming to destroy an item no longer destroys another item that moved to its bag slot in the meantime
 - Searching the item lists finds items when you type capital letters
 
+### Changed
+- Support for WoW 12.1.7
+- Krowi_Menu library updated to 2.3
+- Krowi_PopupDialog library updated to 2.1
+- Krowi_Util library updated to 2.8
+
 ## 0.30 - 2026-10-14
 ### Changed
 - Support for WoW 12.1.5
