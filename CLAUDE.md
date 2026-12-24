@@ -61,11 +61,7 @@ Before an in-game check, run the kit's `Deploy.ps1 -WhatIf` and deploy, then `/r
 
 - The item tooltip registers only when `addon.IsDragonflightRetail` (major version 10), so it never runs on 11.x or 12.x (`GUI/ItemTooltip/ItemTooltip.lua:194`).
 - The sell loop handles `BAG_UPDATE_DELAYED` but never registers it, so only the 0.2 s timer drives it.
-- A click on a row of the auto sell list sells whatever is in its bag slot without checking the item (`ItemOnClick`) (found 2026-12-23).
-- An item list's search box keeps the word "Search" under the typed text: `ScrollableList.xml` replaces the template's `OnTextChanged`, which hides it (found 2026-12-24).
-- On the Ignore List and Junk List tabs every update of the vendor window (a bag change) empties the search box: the hooks in `GUI/MerchantFrame/MerchantFrame.lua` hide and show the list again, and `ScrollableList.xml` clears the box on hide (found 2026-12-24).
 - `JunkListFrameMixin.lua` and `IgnoreListFrameMixin.lua` keep one file-level `frame` that every frame's `OnLoad` overwrites.
 - Six texts used in code are missing from `enUS.lua`, so they cannot be translated: the four list hints ("Left-click an item to add it to the ignore list." and its like) and the two tooltip verdicts. `enUS.lua` also keeps 9 texts no code uses.
-- The Sell All Items button's tooltip promises a Shift-click that its handler does not have, and ends with a placeholder line (found 2026-12-24).
 - The tooltip post-call reads `profile.Tooltip.ShowAutoSellRules`, which has no default and no setting: it would error once the tooltip registers again (found 2026-12-24).
 - The unfinished Auto Junk (junk by instance) and vendor grid code was removed on 2026-12-24; the last commit that holds it is `17b34eb`.

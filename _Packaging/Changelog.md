@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 - Searching the item lists also finds items that were added after you opened the vendor
 - Items you sold no longer come back in the item lists when you change the search
 - The auto sell list keeps showing only what you searched for when your bags change
+- The search on the Ignore List and Junk List tabs is no longer emptied when your bags change
+- The word "Search" no longer stays visible under the text you type in the item lists
+- Clicking an item in the auto sell list no longer sells another item that moved to its bag slot in the meantime
+- Sell All Items no longer shows a tooltip about a Shift-click that does not exist
 
 ## 0.31 - 2026-12-24
 ### Fixed
