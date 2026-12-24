@@ -38,4 +38,17 @@
 - Support for WoW 12.1.5
 
 ### Fixed (0.30)
-- Errors on WoW 12.1.5 that stopped the addon from loading and broke the auto sell list
+- The addon no longer gives errors on WoW 12.1.5, and the auto sell list works again
+
+### Fixed (0.31)
+- Closing the vendor while the auto sell list is selling stops the sale, instead of using or equipping the items still in the list
+- Clicking an item in the auto sell list next to the settings no longer uses or equips it
+- Sell 12 Items sells at most 12 items, so all of them can be bought back
+- Confirming to destroy an item no longer destroys another item that moved to its bag slot in the meantime
+- Searching the item lists finds items when you type capital letters
+
+### Changed (0.31)
+- Support for WoW 12.1.7
+- Krowi_Menu library updated to 2.3
+- Krowi_PopupDialog library updated to 2.1
+- Krowi_Util library updated to 2.8
