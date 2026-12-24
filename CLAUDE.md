@@ -63,6 +63,7 @@ Match the file you are editing; this repo's style is older than Krowi_Achievemen
 - The sell loop handles `BAG_UPDATE_DELAYED` but never registers it, so only the 0.2 s timer drives it.
 - A click on a row of the auto sell list sells whatever is in its bag slot without checking the item (`ItemOnClick`) (found 2026-12-23).
 - An item list's search box keeps the word "Search" under the typed text: `ScrollableList.xml` replaces the template's `OnTextChanged`, which hides it (found 2026-12-24).
+- On the Ignore List and Junk List tabs every update of the vendor window (a bag change) empties the search box: the hooks in `GUI/MerchantFrame/MerchantFrame.lua` hide and show the list again, and `ScrollableList.xml` clears the box on hide (found 2026-12-24).
 - `JunkListFrameMixin.lua` and `IgnoreListFrameMixin.lua` keep one file-level `frame` that every frame's `OnLoad` overwrites.
 - `README.md` and `_Packaging/Description.md` advertise an "Item name" criterion that does not exist.
 - `Options/AutoJunk.lua` is loaded (`Options/Files.xml`) but is an empty stub: its options table is commented out and `RegisterOptionsTable` and `PostLoad` do nothing.

@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - Searching the item lists also finds items that were added after you opened the vendor
 - Items you sold no longer come back in the item lists when you change the search
-- The item lists keep showing only what you searched for when your bags change
+- The auto sell list keeps showing only what you searched for when your bags change
 
 ## 0.31 - 2026-12-24
 ### Fixed
