@@ -71,23 +71,40 @@ end
 -- The lines have a tooltip of their own, under Blizzard's. A line first made by AddLine on GameTooltip itself stays marked
 -- as this addon's for the rest of the session (measured, docs/work/2026-12-25-tooltip), so GameTooltip is only read here:
 -- no line, field, script or hook on it, and no Show or Hide.
-local frame, shownData, isAbove;
+local frame, shownData, shownSide;
 
-local function Place()
-    local bottom = GameTooltip:GetBottom();
-    local above = not issecretvalue(bottom) and bottom ~= nil and bottom < frame:GetHeight();
-    if above == isAbove then
-        return;
+local sides = {
+    Below = {"TOPLEFT", "BOTTOMLEFT"},
+    Above = {"BOTTOMLEFT", "TOPLEFT"},
+    Left = {"BOTTOMRIGHT", "BOTTOMLEFT"},
+    Right = {"BOTTOMLEFT", "BOTTOMRIGHT"}
+};
+
+-- Below GameTooltip, or above it where there is no room, or on its roomier side where neither fits
+local function GetSide()
+    local left, bottom, width, height = GameTooltip:GetRect();
+    if issecretvalue(left) or issecretvalue(bottom) or issecretvalue(width) or issecretvalue(height) or not left then
+        return "Below";
     end
-    isAbove = above;
-    frame:ClearAllPoints();
-    if above then
-        frame:SetPoint("BOTTOMLEFT", GameTooltip, "TOPLEFT");
-    else
-        frame:SetPoint("TOPLEFT", GameTooltip, "BOTTOMLEFT");
+    if bottom >= frame:GetHeight() then
+        return "Below";
     end
+    local toFrameScale = UIParent:GetEffectiveScale() / frame:GetEffectiveScale();
+    if UIParent:GetHeight() * toFrameScale - bottom - height >= frame:GetHeight() then
+        return "Above";
+    end
+    return left > UIParent:GetWidth() * toFrameScale - left - width and "Left" or "Right";
 end
 
+local function Place()
+    local side = GetSide();
+    if side == shownSide then
+        return;
+    end
+    shownSide = side;
+    frame:ClearAllPoints();
+    frame:SetPoint(sides[side][1], GameTooltip, sides[side][2]);
+end
 local function IsShowingData(data)
     local primaryData = GameTooltip:GetPrimaryTooltipData();
     return canaccessvalue(primaryData) and primaryData == data;
@@ -97,8 +114,9 @@ local function OnUpdate()
     if GameTooltip:IsShown() and IsShowingData(shownData) then
         Place();
     else
-        shownData = nil;
+        shownData, shownSide = nil, nil;
         frame:Hide();
+        frame:ClearAllPoints();
     end
 end
 
@@ -115,7 +133,7 @@ local function ProcessTooltipData(_tooltip, data)
     if not AddItemLines(frame, bag, slot, Item:CreateFromBagAndSlot(bag, slot)) then
         return;
     end
-    shownData, isAbove = data, nil;
+    shownData, shownSide = data, nil;
     frame:SetScale(GameTooltip:GetScale());
     frame:Show();
     Place();

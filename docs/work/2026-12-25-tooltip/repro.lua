@@ -19,7 +19,7 @@ local function Hover(o)
     local state = { shown = true, data = nil, bottom = o.bottom or 500 }
     local reads = {
         IsShown = function() return state.shown end, GetPrimaryTooltipData = function() return state.data end,
-        GetBottom = function() return state.bottom end, GetScale = function() return 1 end,
+        GetRect = function() return o.left or 500, state.bottom, 200, o.height or 100 end, GetScale = function() return 1 end,
     }
     local tip = setmetatable({}, {
         __index = function(_, key) return reads[key] or function() calls[#calls + 1] = key end end,
@@ -30,7 +30,7 @@ local function Hover(o)
         AddLine = function(_, text) lines[#lines + 1] = tostring(text) end,
         AddDoubleLine = function(_, text) lines[#lines + 1] = tostring(text) end,
         Show = function() own.shown = true end, Hide = function() own.shown = false end,
-        GetHeight = function() return 60 end, SetScale = function() end,
+        GetHeight = function() return 60 end, GetEffectiveScale = function() return 1 end, SetScale = function() end,
         ClearAllPoints = function() own.points = {} end, SetPoint = function(_, point) own.points[#own.points + 1] = point end,
         HookScript = function(_, script, f) assert(script == "OnUpdate") onUpdate = f end,
     }
@@ -38,7 +38,7 @@ local function Hover(o)
     local function Enum2(names) local t = {} for i, n in ipairs(names) do t[n] = i end return t end
     local saved = { Rules = o.rules or {}, IgnoredItems = o.ignored or {}, JunkItems = o.junk or {} }
     local env = {
-        CreateFrame = function() return ownTip end, UIParent = {}, issecretvalue = function() return false end,
+        CreateFrame = function() return ownTip end, UIParent = { GetEffectiveScale = function() return 1 end, GetHeight = function() return 768 end, GetWidth = function() return 1365 end }, issecretvalue = function() return false end,
         Enum = enum, GameTooltip = tip, KrowiV_SavedData = saved, UNKNOWN = "Unknown", tinsert = table.insert,
         GameTooltip_AddBlankLinesToTooltip = function() calls[#calls + 1] = "Blizzard function" end,
         canaccesstable = function() return not o.secretTable end,
@@ -114,6 +114,9 @@ end
 -- The box follows GameTooltip
 Check("room below", (select(4, Hover({}))), "TOPLEFT")
 Check("no room below", (select(4, Hover({ bottom = 20 }))), "BOTTOMLEFT")
+Check("no room below or above, tooltip on the right", (select(4, Hover({ bottom = 20, height = 700, left = 1000 }))), "BOTTOMRIGHT")
+Check("no room below or above, tooltip on the left", (select(4, Hover({ bottom = 20, height = 700, left = 100 }))), "BOTTOMLEFT")
+Check("holds on to nothing once hidden", (select(4, Hover({ after = function(s, update) s.shown = false update() end }))), "")
 Check("an item appended to another tooltip", Hover({ appended = true }), "")
 Check("stays while the item shows", Hover({ after = function(_, update) update() update() end }), no)
 Check("goes when GameTooltip hides", Hover({ after = function(s, update) s.shown = false update() end }), "")
