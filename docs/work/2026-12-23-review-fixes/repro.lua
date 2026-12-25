@@ -45,7 +45,7 @@ local function Vendor(closeAt, max, clickClosed, latency, sameItem)
         bags[i] = link
         items[i] = { Bag = 0, Slot = i, Link = link, IsSellable = true, Name = "n" }
     end
-    e.StaticPopupDialogs, e.StaticPopup_Show = {}, Nothing
+    e.StaticPopupDialogs, e.StaticPopup_Show, e.FrameTemplate_SetAtticHeight = {}, Nothing, Nothing
     e.CursorHasItem = function() return false end
     e.MerchantFrame = { IsShown = function() return open end }
     local picked, deleted

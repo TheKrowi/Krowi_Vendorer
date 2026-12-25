@@ -24,6 +24,7 @@ local function Click(inSlot)
     local used, removed, updated, onClick = 0, 0, 0, nil
     local env = {
         StaticPopupDialogs = {},
+        FrameTemplate_SetAtticHeight = Nothing,
         MerchantFrame = { IsShown = function() return true end },
         C_Container = {
             GetContainerItemInfo = function() return inSlot and { hyperlink = inSlot } end,

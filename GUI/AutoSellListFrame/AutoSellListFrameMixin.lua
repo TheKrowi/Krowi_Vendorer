@@ -141,6 +141,7 @@ function KrowiV_AutoSellListFrameMixin:OnLoad()
     self:SetTitle(addon.L["Auto Sell List"]);
     self:SetIcon("Interface/Icons/Inv_Gizmo_03");
     self:SetListInfo(addon.L["Auto Sell List Info"]);
+    FrameTemplate_SetAtticHeight(self, 82); -- Room for the info text above the search box
     self.Button1:SetText(addon.L["Sell All Items"]);
     self.Button1:SetScript("OnClick", function()
         StartEventDrivenSellLoop();

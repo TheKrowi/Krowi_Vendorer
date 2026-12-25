@@ -32,7 +32,7 @@ Everything in `GUI/MerchantFrame/`, the sell and destroy loop, `SettingsPanel:Se
 
 ## Localization
 
-`Localization/enUS.lua`, `deDE.lua` (empty) and `Shared.lua`. In `enUS.lua` the code is above the `AUTOGENTOKEN` marker (line 4) and the CurseForge export below it; 0.29 appended its new string at the end of the file. New strings go below the marker; ask Krowi whether they should also be added on the CurseForge localization page. `Shared.lua` aliases Blizzard global strings and finally sets `addon.L`.
+`Localization/enUS.lua`, `deDE.lua` (empty) and `Shared.lua`. In `enUS.lua` the code is above the `AUTOGENTOKEN` marker (line 4) and the CurseForge export below it; 0.29 appended its new string at the end of the file. New strings go below the marker; a merged work item's new strings then go to CurseForge with `krowi:localization`, without asking (`Krowi_ClaudeKit/WowPlaybook.md`, *Standing permissions*). `Shared.lua` aliases Blizzard global strings and finally sets `addon.L`.
 
 ## Code style
 

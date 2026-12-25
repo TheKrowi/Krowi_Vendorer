@@ -3,7 +3,7 @@ Brief: [brief.md](brief.md). Status: in progress
 
 ## Files that change
 - `GUI/MerchantFrame/MerchantFrame.lua`: one function hides everything of the Merchant tab for both list tabs; the repair buttons are hidden again after a money change.
-- `GUI/SingleItemListFrame/`: room for the hint text above the search box.
+- `GUI/SingleItemListFrame/SingleItemListFrame.xml`, `GUI/AutoSellListFrame/AutoSellListFrameMixin.lua`: room for the hint text above the search box.
 - `docs/work/2026-12-24-small-faults/repro.lua`: stand-ins for the newly read frames.
 - `_Packaging/Changelog.md`, `CLAUDE.md` (*Known debt*).
 
@@ -26,3 +26,4 @@ None
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| `/code-review` medium: the room for the hint text was set in the template's `OnLoad`, which the Auto Sell List replaces, so it never ran | the window's own `OnLoad` | a window's `<OnLoad>` replaces its template's; only the game shows the layout |

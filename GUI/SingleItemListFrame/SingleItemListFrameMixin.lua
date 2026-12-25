@@ -6,7 +6,6 @@ KrowiV_SingleItemListFrameMixin = {};
 function KrowiV_SingleItemListFrameMixin:OnLoad()
     ButtonFrameTemplate_HidePortrait(self);
     ButtonFrameTemplate_ShowButtonBar(self);
-    FrameTemplate_SetAtticHeight(self, 82); -- Room for the info text above the search box
 end
 
 function KrowiV_SingleItemListFrameMixin:SetIcon(icon)
