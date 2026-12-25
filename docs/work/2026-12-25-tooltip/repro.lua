@@ -12,24 +12,37 @@ string.SetColorLightRed = function(s) return s end
 -- classId, subclassId, quality, inventoryType of the hovered item; details 1 None .. 4 Detailed
 local function Hover(o)
     local lines, calls, writes = {}, {}, {}
-    local callback
+    local callback, onUpdate
+    local own = { shown = false, points = {} }
     local location = { IsBagAndSlot = function() return not o.equipped end, GetBagAndSlot = function() return 0, 1 end }
+    -- GameTooltip: reading is allowed, anything else is recorded
+    local state = { shown = true, data = nil, bottom = o.bottom or 500 }
+    local reads = {
+        IsShown = function() return state.shown end, GetPrimaryTooltipData = function() return state.data end,
+        GetBottom = function() return state.bottom end, GetScale = function() return 1 end,
+    }
     local tip = setmetatable({}, {
-        __index = function(_, key)
-            return function(_, text)
-                calls[#calls + 1] = key
-                if key == "AddLine" or key == "AddDoubleLine" then lines[#lines + 1] = tostring(text) end
-            end
-        end,
+        __index = function(_, key) return reads[key] or function() calls[#calls + 1] = key end end,
         __newindex = function(_, key) writes[#writes + 1] = key end })
+    -- The addon's own tooltip
+    local ownTip = {
+        SetOwner = function() lines = {} own.shown = false own.points = {} end,
+        AddLine = function(_, text) lines[#lines + 1] = tostring(text) end,
+        AddDoubleLine = function(_, text) lines[#lines + 1] = tostring(text) end,
+        Show = function() own.shown = true end, Hide = function() own.shown = false end,
+        GetHeight = function() return 60 end, SetScale = function() end,
+        ClearAllPoints = function() own.points = {} end, SetPoint = function(_, point) own.points[#own.points + 1] = point end,
+        HookScript = function(_, script, f) assert(script == "OnUpdate") onUpdate = f end,
+    }
     local enum = setmetatable({}, { __index = function(t, k) local v = setmetatable({}, { __index = function(_, n) return n end }) rawset(t, k, v) return v end })
     local function Enum2(names) local t = {} for i, n in ipairs(names) do t[n] = i end return t end
     local saved = { Rules = o.rules or {}, IgnoredItems = o.ignored or {}, JunkItems = o.junk or {} }
     local env = {
+        CreateFrame = function() return ownTip end, UIParent = {}, issecretvalue = function() return false end,
         Enum = enum, GameTooltip = tip, KrowiV_SavedData = saved, UNKNOWN = "Unknown", tinsert = table.insert,
         GameTooltip_AddBlankLinesToTooltip = function() calls[#calls + 1] = "Blizzard function" end,
         canaccesstable = function() return not o.secretTable end,
-        canaccessvalue = function() return not o.secretGuid end,
+        canaccessvalue = function(v) return type(v) == "table" or not o.secretGuid end,
         ItemLocation = { CreateEmpty = function() return { SetBagAndSlot = function() end } end },
         Item = { CreateFromBagAndSlot = function() return { GetItemLink = function() return "link" end } end },
         TooltipDataProcessor = { AddTooltipPostCall = function(_, f) callback = f end },
@@ -63,14 +76,16 @@ local function Hover(o)
     end
     addon.GUI.ItemTooltip.Load()
     if not callback then return "not registered", "", "" end
-    local ok, err = pcall(callback, o.otherTooltip and setmetatable({}, getmetatable(tip)) or tip, { guid = not o.noGuid and "Item-1" or nil })
+    local data = { guid = not o.noGuid and "Item-1" or nil }
+    state.data = o.appended and {} or data
+    local ok, err = pcall(callback, o.otherTooltip and {} or tip, data)
+    if o.after then o.after(state, onUpdate, callback, tip) end
     local other = {}
-    for _, c in ipairs(calls) do if c ~= "AddLine" and c ~= "AddDoubleLine" and c ~= "GetItemLocation" then other[#other + 1] = c end end
+    for _, c in ipairs(calls) do if c ~= "GetItemLocation" then other[#other + 1] = c end end
     for _, w in ipairs(writes) do other[#other + 1] = "write " .. w end
-    return ok and table.concat(lines, "|") or "error: " .. tostring(err), table.concat(other, " "), table.concat(calls, " ")
+    return not ok and "error: " .. tostring(err) or own.shown and table.concat(lines, "|") or "", table.concat(other, " "), table.concat(calls, " "), table.concat(own.points, " ")
 end
-
-local yes, no = " |Krowi's Vendorer||T136814:0|t This item is junk", " |Krowi's Vendorer||T136813:0|t This item is not junk"
+local yes, no = "Krowi's Vendorer||T136814:0|t This item is junk", "Krowi's Vendorer||T136813:0|t This item is not junk"
 local rule = { Name = "R", QuickItemTypes = { [2] = { [0] = true } }, Conditions = { { CriteriaType = 3, Qualities = { [1] = true } } } }
 Check("a rule matches", Hover({ rules = { rule } }), yes)
 Check("no rule matches", Hover({}), no)
@@ -94,6 +109,15 @@ Check("no item info (keystone)", Hover({ noInfo = true }), "")
 Check("secret data: no line, no item call", (select(3, Hover({ secretTable = true }))), "")
 Check("secret guid: no line, no item call", (select(3, Hover({ secretGuid = true }))), "")
 for details = 1, 4 do
-    Check("details " .. details .. ", only adds lines", (select(2, Hover({ rules = { rule }, details = details, debug = true }))), "")
+    Check("details " .. details .. ", GameTooltip is only read", (select(2, Hover({ rules = { rule }, details = details, debug = true }))), "")
 end
+-- The box follows GameTooltip
+Check("room below", (select(4, Hover({}))), "TOPLEFT")
+Check("no room below", (select(4, Hover({ bottom = 20 }))), "BOTTOMLEFT")
+Check("an item appended to another tooltip", Hover({ appended = true }), "")
+Check("stays while the item shows", Hover({ after = function(_, update) update() update() end }), no)
+Check("goes when GameTooltip hides", Hover({ after = function(s, update) s.shown = false update() end }), "")
+Check("goes when GameTooltip shows something else", Hover({ after = function(s, update) s.data = {} update() end }), "")
+Check("goes when GameTooltip shows plain text", Hover({ after = function(s, update) s.data = nil update() end }), "")
+Check("a refresh shows the lines once", Hover({ after = function(s, update, callback, tip) s.data = { guid = "Item-1" } callback(tip, s.data) update() end }), no)
 os.exit(failed == 0 and 0 or 1)

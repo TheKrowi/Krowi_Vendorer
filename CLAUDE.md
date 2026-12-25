@@ -28,7 +28,7 @@ There is no build, lint or test step: the game is the test harness. The `krowi` 
 
 ## Taint-sensitive areas
 
-Everything in `GUI/MerchantFrame/`, the sell and destroy loop, `SettingsPanel:SetAttribute` around `OpenAllBags` in `Options/AutoSell.lua`, and the item tooltip post-call touch Blizzard frames or protected actions. The post-call only adds lines: no `Show` or `Hide`, no Blizzard function that touches the tooltip, no field on it. Run the `krowi:taint-reviewer` agent after changing any of them. Existing debt there: accidental globals `StartEventDrivenSellLoop`, `ProcessDestroyQueue`, `TriggerSellRound` and `EvaluateSellRound` in `AutoSellListFrameMixin.lua`, and the unprefixed popup keys `CONFIRM_CURSOR_CLEAR` and `CONFIRM_DESTROY_ITEM`; addon code calls `MerchantFrame_UpdateMerchantInfo()` itself.
+Everything in `GUI/MerchantFrame/`, the sell and destroy loop, `SettingsPanel:SetAttribute` around `OpenAllBags` in `Options/AutoSell.lua`, and the item tooltip post-call touch Blizzard frames or protected actions. The post-call only reads `GameTooltip` and shows its lines in a tooltip of the addon's own: a line that `AddLine` first makes on `GameTooltip` stays marked as the addon's (measured, `docs/work/2026-12-25-tooltip`). Run the `krowi:taint-reviewer` agent after changing any of them. Existing debt there: accidental globals `StartEventDrivenSellLoop`, `ProcessDestroyQueue`, `TriggerSellRound` and `EvaluateSellRound` in `AutoSellListFrameMixin.lua`, and the unprefixed popup keys `CONFIRM_CURSOR_CLEAR` and `CONFIRM_DESTROY_ITEM`; addon code calls `MerchantFrame_UpdateMerchantInfo()` itself.
 
 ## Localization
 

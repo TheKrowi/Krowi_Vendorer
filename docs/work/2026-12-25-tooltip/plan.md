@@ -2,7 +2,7 @@
 Brief: [brief.md](brief.md). Status: in progress
 
 ## Files that change
-- `GUI/ItemTooltip/ItemTooltip.lua`: registers on every Retail, only adds lines, probes for secret values.
+- `GUI/ItemTooltip/ItemTooltip.lua`: registers on every Retail, shows the lines in a box of its own, only reads `GameTooltip`, probes for secret values.
 - `Data/AutoSell.lua`: the verdict looks at the two lists first; a type without a name gives no error.
 - `Objects/CriteriaType.lua`: the same for a quality or slot without a name.
 - `Krowi_Vendorer.lua`: the version check only the tooltip used goes.
@@ -16,12 +16,23 @@ Brief: [brief.md](brief.md). Status: in progress
 4. Krowi's look; merge; the new texts to CurseForge.
 
 ## Risks
-`GameTooltip` starts with two lines; the game makes the others when they are first needed. A line first made for the addon could stay marked as the addon's. Only the sweep tells. If it is so, the lines go into a small tooltip of the addon's own below Blizzard's.
+A line of `GameTooltip` first made for the addon could stay marked as the addon's. It did (see *Proof*), so the lines went into a box of the addon's own.
 
 ## Proof
-- `& "E:\World of Warcraft Addon Development\Krowi_ClaudeKit\tools\lua51\lua.exe" docs\work\2026-12-25-tooltip\repro.lua`: 23 lines PASS; on `main` 17 of 23 fail.
+- `& "E:\World of Warcraft Addon Development\Krowi_ClaudeKit\tools\lua51\lua.exe" docs\work\2026-12-25-tooltip\repro.lua`: 31 lines PASS. The first version's 23 checks failed 17 times on `main`.
 - The four older `repro.lua` files: every line PASS.
-- In game: to do.
+- In game, Retail 12.1.7, 2026-12-25, a temporary test addon that let the real mouse hover bag items and then looked for marks with `issecurevariable` on `GameTooltip`, its lines, the comparison tooltips and the shared tooltip tables:
+
+| Build | Marks of Krowi_Vendorer |
+|---|---|
+| `main` (no lines), other addons off | 0 |
+| First version (lines on `GameTooltip`), other addons off | **94** |
+| This version (own box), other addons off, after 40 hovers and every bag slot twice | 0 |
+| This version, Krowi's usual addons on, 12 hovers | 0 |
+
+- The same run: 105 of 105 items have the verdict the auto sell list gives; the box never lies over the tooltip or below the screen, and is gone when the tooltip hides. The test's own writes were found, so the sweep works.
+- Lua errors: none that name Krowi_Vendorer. Two in Blizzard's own settings code at login, with nearly all addons off, on `main` too.
+- Not tested in game: combat and instances (secret values), a bank, a vendor, and a gear item next to its comparison tooltip.
 
 ## Follow-ups
 None
@@ -29,5 +40,5 @@ None
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
-| Taint review (a separate reader, on the kit's `taint-reviewer` instructions): no leak in the source; lines first made for the addon are the one open question | the sweep checks the lines' globals and objects | `GameTooltip_InsertFrame` anchors to a line, so a marked line could reach the #300 error |
+| Taint review of the first version (a separate reader, on the kit's `taint-reviewer` instructions): no leak in the source; lines first made for the addon are the one open question | measured, and it leaked: the box | `GameTooltip_InsertFrame` anchors to a line, so a marked line could reach the #300 error |
 | The same: "no Blizzard function" said too much, item getters are called | the comment, `CLAUDE.md`, the brief | |
