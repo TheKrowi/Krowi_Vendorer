@@ -24,6 +24,7 @@ local function Click(inSlot)
     local used, removed, updated, onClick = 0, 0, 0, nil
     local env = {
         StaticPopupDialogs = {},
+        FrameTemplate_SetAtticHeight = Nothing,
         MerchantFrame = { IsShown = function() return true end },
         C_Container = {
             GetContainerItemInfo = function() return inSlot and { hyperlink = inSlot } end,
@@ -59,11 +60,14 @@ local function Window(withVendorUI)
     env.KrowiV_EmbeddedJunkListFrame, env.KrowiV_EmbeddedIgnoreListFrame = List(), List()
     env.MerchantFrame = Stub({ selectedTab = 1, GetSize = function() return 336, 444 end })
     for _, name in ipairs({ "MerchantRepairAllButton", "MerchantRepairItemButton", "MerchantBuyBackItem", "MerchantPrevPageButton",
-        "MerchantNextPageButton", "MerchantFrameBottomLeftBorder", "MerchantPageText", "MerchantGuildBankRepairButton" }) do env[name] = Stub() end
+        "MerchantNextPageButton", "MerchantFrameBottomLeftBorder", "MerchantPageText", "MerchantGuildBankRepairButton",
+        "MerchantSellAllJunkButton" }) do env[name] = Stub() end
+    env.MerchantFrame.FilterDropdown = Stub()
     for i = 1, 12 do env["MerchantItem" .. i] = Stub() end
-    for _, name in ipairs({ "Right", "Left", "Mid" }) do env["KrowiEVU_BottomExtension" .. name .. "Border"] = false end
+    for _, name in ipairs({ "BottomExtensionRightBorder", "BottomExtensionLeftBorder", "BottomExtensionMidBorder", "OptionsButton", "SearchBox",
+        "FilterButton", "MerchantButtonsInset", "MerchantBuybackInset", "MerchantEmptyInset" }) do env["KrowiEVU_" .. name] = false end
     env.KrowiEVU_MerchantItemsContainer = withVendorUI and Stub() or false
-    for _, name in ipairs({ "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo" }) do
+    for _, name in ipairs({ "MerchantFrame_UpdateMerchantInfo", "MerchantFrame_UpdateBuybackInfo", "MerchantFrame_UpdateRepairButtons" }) do
         hooks[name] = {}
         env[name] = function() for _, f in ipairs(hooks[name]) do f() end end
     end

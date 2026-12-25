@@ -32,7 +32,7 @@ Everything in `GUI/MerchantFrame/`, the sell and destroy loop, `SettingsPanel:Se
 
 ## Localization
 
-`Localization/enUS.lua`, `deDE.lua` (empty) and `Shared.lua`. In `enUS.lua` the code is above the `AUTOGENTOKEN` marker (line 4) and the CurseForge export below it; 0.29 appended its new string at the end of the file. New strings go below the marker; ask Krowi whether they should also be added on the CurseForge localization page. `Shared.lua` aliases Blizzard global strings and finally sets `addon.L`.
+`Localization/enUS.lua`, `deDE.lua` (empty) and `Shared.lua`. In `enUS.lua` the code is above the `AUTOGENTOKEN` marker (line 4) and the CurseForge export below it; 0.29 appended its new string at the end of the file. New strings go below the marker; a merged work item's new strings then go to CurseForge with `krowi:localization`, without asking (`Krowi_ClaudeKit/WowPlaybook.md`, *Standing permissions*). `Shared.lua` aliases Blizzard global strings and finally sets `addon.L`.
 
 ## Code style
 
@@ -61,7 +61,7 @@ Before an in-game check, run the kit's `Deploy.ps1 -WhatIf` and deploy, then `/r
 
 - The item tooltip registers only when `addon.IsDragonflightRetail` (major version 10), so it never runs on 11.x or 12.x (`GUI/ItemTooltip/ItemTooltip.lua:194`).
 - The sell loop handles `BAG_UPDATE_DELAYED` but never registers it, so only the 0.2 s timer drives it.
-- On the Ignore List and Junk List tabs the vendor window's filter button lies over the right search box, and so does the search box of Krowi's Extended Vendor UI, which covers it whole; the auto sell list's search box lies over its hint text (found 2026-12-24).
+- The Ignore List and Junk List tabs hide the Merchant tab's controls by name (`HideMerchantInfo` in `GUI/MerchantFrame/MerchantFrame.lua`): a control Blizzard or Krowi's Extended Vendor UI adds there later shows over the lists until its name is added.
 - `JunkListFrameMixin.lua` and `IgnoreListFrameMixin.lua` keep one file-level `frame` that every frame's `OnLoad` overwrites.
 - Six texts used in code are missing from `enUS.lua`, so they cannot be translated: the four list hints ("Left-click an item to add it to the ignore list." and its like) and the two tooltip verdicts. `enUS.lua` also keeps 9 texts no code uses.
 - The tooltip post-call reads `profile.Tooltip.ShowAutoSellRules`, which has no default and no setting: it would error once the tooltip registers again (found 2026-12-24).

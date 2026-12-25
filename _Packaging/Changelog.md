@@ -10,6 +10,9 @@ All notable changes to this project will be documented in this file.
 - The word "Search" no longer stays visible under the text you type in the item lists
 - Clicking an item in the auto sell list no longer sells another item that moved to its bag slot in the meantime
 - Sell All Items no longer shows a tooltip about a Shift-click that does not exist
+- The Ignore List and Junk List tabs no longer show the vendor's filter menu, repair buttons and sell junk button on top of the lists and their search boxes
+- The Ignore List and Junk List tabs no longer show the filter menu, search box and empty boxes of Krowi's Extended Vendor UI
+- The search box of the auto sell list no longer covers the help text above it
 
 ## 0.31 - 2026-12-24
 ### Fixed

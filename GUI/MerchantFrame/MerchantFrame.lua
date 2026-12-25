@@ -63,62 +63,64 @@ hooksecurefunc("MerchantFrame_UpdateBuybackInfo", function()
 	end
 end);
 
-function merchantFrame.UpdateIgnoreInfo()
+local function HideRepairButtons()
+	MerchantRepairAllButton:Hide();
+	MerchantRepairItemButton:Hide();
+	MerchantGuildBankRepairButton:Hide();
+end
+
+-- Blizzard shows the repair buttons again when the player's money changes, on any tab
+hooksecurefunc("MerchantFrame_UpdateRepairButtons", function()
+	if MerchantFrame.selectedTab == 3 or MerchantFrame.selectedTab == 4 then
+		HideRepairButtons();
+	end
+end);
+
+-- What the Extended Vendor UI puts around its own grid: its Buyback tab hides the same and shows it again on the Merchant tab
+local function HideExtendedVendorUI()
+	KrowiEVU_MerchantItemsContainer:HideAll();
+	for _, name in ipairs({
+		"KrowiEVU_BottomExtensionRightBorder", "KrowiEVU_BottomExtensionLeftBorder", "KrowiEVU_BottomExtensionMidBorder",
+		"KrowiEVU_OptionsButton", "KrowiEVU_SearchBox", "KrowiEVU_FilterButton",
+		"KrowiEVU_MerchantButtonsInset", "KrowiEVU_MerchantBuybackInset", "KrowiEVU_MerchantEmptyInset"
+	}) do
+		if _G[name] then
+			_G[name]:Hide();
+		end
+	end
+	if KrowiEVU_MerchantButtonsInset then
+		MerchantFrameInset:SetPoint("BOTTOM", MerchantMoneyInset, "TOP", 0, 3);
+	end
+end
+
+-- The lists fill the vendor window, so nothing of the Merchant tab may stay visible over them
+local function HideMerchantInfo()
 	if KrowiEVU_MerchantItemsContainer then
-		KrowiEVU_MerchantItemsContainer:HideAll();
+		HideExtendedVendorUI();
 	else
 		for i = 1, 12, 1 do
 			_G["MerchantItem" .. i]:Hide();
 		end
 	end
-	if KrowiEVU_BottomExtensionRightBorder then
-		KrowiEVU_BottomExtensionRightBorder:Hide();
-	end
-	if KrowiEVU_BottomExtensionLeftBorder then
-		KrowiEVU_BottomExtensionLeftBorder:Hide();
-	end
-	if KrowiEVU_BottomExtensionMidBorder then
-		KrowiEVU_BottomExtensionMidBorder:Hide();
-	end
-	MerchantRepairAllButton:Hide();
-	MerchantRepairItemButton:Hide();
+	HideRepairButtons();
+	MerchantFrame.FilterDropdown:Hide();
+	MerchantSellAllJunkButton:Hide();
 	MerchantBuyBackItem:Hide();
 	MerchantPrevPageButton:Hide();
 	MerchantNextPageButton:Hide();
 	MerchantFrameBottomLeftBorder:Hide();
 	MerchantPageText:Hide();
-	MerchantGuildBankRepairButton:Hide();
 	MerchantFrame:SetWidth(610);
+end
+
+function merchantFrame.UpdateIgnoreInfo()
+	HideMerchantInfo();
 	KrowiV_EmbeddedJunkListFrame:Hide();
 	KrowiV_EmbeddedIgnoreListFrame:ShowWithMerchantFrame();
 end
 
 function merchantFrame.UpdateJunkInfo()
-	if KrowiEVU_MerchantItemsContainer then
-		KrowiEVU_MerchantItemsContainer:HideAll();
-	else
-		for i = 1, 12, 1 do
-			_G["MerchantItem" .. i]:Hide();
-		end
-	end
-	if KrowiEVU_BottomExtensionRightBorder then
-		KrowiEVU_BottomExtensionRightBorder:Hide();
-	end
-	if KrowiEVU_BottomExtensionLeftBorder then
-		KrowiEVU_BottomExtensionLeftBorder:Hide();
-	end
-	if KrowiEVU_BottomExtensionMidBorder then
-		KrowiEVU_BottomExtensionMidBorder:Hide();
-	end
-	MerchantRepairAllButton:Hide();
-	MerchantRepairItemButton:Hide();
-	MerchantBuyBackItem:Hide();
-	MerchantPrevPageButton:Hide();
-	MerchantNextPageButton:Hide();
-	MerchantFrameBottomLeftBorder:Hide();
-	MerchantPageText:Hide();
-	MerchantGuildBankRepairButton:Hide();
-	MerchantFrame:SetWidth(610);
+	HideMerchantInfo();
 	KrowiV_EmbeddedIgnoreListFrame:Hide();
 	KrowiV_EmbeddedJunkListFrame:ShowWithMerchantFrame(true);
 end
