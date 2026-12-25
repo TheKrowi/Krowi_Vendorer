@@ -1,5 +1,5 @@
 # Plan: the item tooltip says again whether an item is junk
-Brief: [brief.md](brief.md). Status: in progress
+Brief: [brief.md](brief.md). Status: done, merged with this folder
 
 ## Files that change
 - `GUI/ItemTooltip/ItemTooltip.lua`: registers on every Retail, shows the lines in a box of its own, only reads `GameTooltip`, probes for secret values.
@@ -11,7 +11,7 @@ Brief: [brief.md](brief.md). Status: in progress
 
 ## Order of work
 1. `repro.lua`, failing on `main`, and the fix.
-2. The taint review by a separate reader, and `/code-review`.
+2. The review by a separate reader, for taint and for mistakes.
 3. In game on Retail with every other addon off: the taint sweep on `main` and on the fix. Then with Krowi's addons on: errors and pictures.
 4. Krowi's look; merge; the new texts to CurseForge.
 
@@ -27,12 +27,16 @@ A line of `GameTooltip` first made for the addon could stay marked as the addon'
 |---|---|
 | `main` (no lines), other addons off | 0 |
 | First version (lines on `GameTooltip`), other addons off | **94** |
-| This version (own box), other addons off, after 40 hovers and every bag slot twice | 0 |
-| This version, Krowi's usual addons on, 12 hovers | 0 |
+| The box, other addons off, after 40 hovers and every bag slot twice | 0 |
+| The box, Krowi's usual addons on, 12 hovers | 0 |
+| The box with its last placement, other addons off, 40 hovers and every bag slot twice | 0 |
 
 - The same run: 105 of 105 items have the verdict the auto sell list gives; the box never lies over the tooltip or below the screen, and is gone when the tooltip hides. The test's own writes were found, so the sweep works.
 - Lua errors: none that name Krowi_Vendorer. Two in Blizzard's own settings code at login, with nearly all addons off, on `main` too.
-- Not tested in game: combat and instances (secret values), a bank, a vendor, and a gear item next to its comparison tooltip.
+- The last build also: no box and no error for a chat link and a worn item; the box above a low tooltip, and beside one that fills the screen, on its left and on its right; clear of the comparison tooltips of a shield in the bags.
+- Not tested in game: combat and instances (secret values), a bank and a vendor.
+
+Krowi's look: 2026-12-25, a thumbs up on the pictures of the levels Basic, Rules and Detailed.
 
 ## Follow-ups
 None
@@ -44,4 +48,4 @@ None
 | The same: "no Blizzard function" said too much, item getters are called | the comment, `CLAUDE.md`, the brief | |
 | Review of the box: with too little room above and below, it covered the item's tooltip | it goes beside the tooltip then; `repro.lua` | ask for room on every side, not only the first |
 | The same: the hidden box stayed anchored to `GameTooltip` | `ClearAllPoints` on hide; `repro.lua` | |
-| The same: a box wider than the tooltip can run under a comparison tooltip on its right | not changed, rare; pictured in game | |
+| The same: a box wider than the tooltip can run under a comparison tooltip on its right | not changed: only with bags on the left half of the screen; on the right it stays clear (pictured in game) | |
