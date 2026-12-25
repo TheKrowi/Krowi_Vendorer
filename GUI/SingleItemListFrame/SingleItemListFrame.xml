@@ -29,7 +29,7 @@
                     <Size x="100" y="100"/>
                     <Anchors>
                         <Anchor point="TOPLEFT" relativePoint="TOPLEFT" relativeKey="$parent.TopTileStreaks" x="55"/>
-                        <Anchor point="BOTTOMRIGHT" relativePoint="TOPRIGHT" relativeKey="$parent.EmbeddedItemList" x="-30"/>
+                        <Anchor point="BOTTOMRIGHT" relativePoint="TOPRIGHT" relativeKey="$parent.EmbeddedItemList" x="-30" y="20"/>
                     </Anchors>
                 </FontString>
             </Layer>
