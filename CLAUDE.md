@@ -28,7 +28,7 @@ There is no build, lint or test step: the game is the test harness. The `krowi` 
 
 ## Taint-sensitive areas
 
-Everything in `GUI/MerchantFrame/`, the sell and destroy loop, `SettingsPanel:SetAttribute` around `OpenAllBags` in `Options/AutoSell.lua`, and the item tooltip post-call touch Blizzard frames or protected actions. Run the `krowi:taint-reviewer` agent after changing any of them. Existing debt there: accidental globals `StartEventDrivenSellLoop`, `ProcessDestroyQueue`, `TriggerSellRound` and `EvaluateSellRound` in `AutoSellListFrameMixin.lua`, and the unprefixed popup keys `CONFIRM_CURSOR_CLEAR` and `CONFIRM_DESTROY_ITEM`; addon code calls `MerchantFrame_UpdateMerchantInfo()` itself.
+Everything in `GUI/MerchantFrame/`, the sell and destroy loop, `SettingsPanel:SetAttribute` around `OpenAllBags` in `Options/AutoSell.lua`, and the item tooltip post-call touch Blizzard frames or protected actions. The post-call only adds lines: no `Show` or `Hide`, no Blizzard function that touches the tooltip, no field on it. Run the `krowi:taint-reviewer` agent after changing any of them. Existing debt there: accidental globals `StartEventDrivenSellLoop`, `ProcessDestroyQueue`, `TriggerSellRound` and `EvaluateSellRound` in `AutoSellListFrameMixin.lua`, and the unprefixed popup keys `CONFIRM_CURSOR_CLEAR` and `CONFIRM_DESTROY_ITEM`; addon code calls `MerchantFrame_UpdateMerchantInfo()` itself.
 
 ## Localization
 
@@ -59,10 +59,8 @@ Before an in-game check, run the kit's `Deploy.ps1 -WhatIf` and deploy, then `/r
 
 ## Known debt (verified 2026-10-14)
 
-- The item tooltip registers only when `addon.IsDragonflightRetail` (major version 10), so it never runs on 11.x or 12.x (`GUI/ItemTooltip/ItemTooltip.lua:194`).
 - The sell loop handles `BAG_UPDATE_DELAYED` but never registers it, so only the 0.2 s timer drives it.
 - The Ignore List and Junk List tabs hide the Merchant tab's controls by name (`HideMerchantInfo` in `GUI/MerchantFrame/MerchantFrame.lua`): a control Blizzard or Krowi's Extended Vendor UI adds there later shows over the lists until its name is added.
 - `JunkListFrameMixin.lua` and `IgnoreListFrameMixin.lua` keep one file-level `frame` that every frame's `OnLoad` overwrites.
-- Six texts used in code are missing from `enUS.lua`, so they cannot be translated: the four list hints ("Left-click an item to add it to the ignore list." and its like) and the two tooltip verdicts. `enUS.lua` also keeps 9 texts no code uses.
-- The tooltip post-call reads `profile.Tooltip.ShowAutoSellRules`, which has no default and no setting: it would error once the tooltip registers again (found 2026-12-24).
+- Four texts used in code are missing from `enUS.lua`, so they cannot be translated: the list hints ("Left-click an item to add it to the ignore list." and its like). `enUS.lua` also keeps 9 texts no code uses.
 - The unfinished Auto Junk (junk by instance) and vendor grid code was removed on 2026-12-24; the last commit that holds it is `17b34eb`.

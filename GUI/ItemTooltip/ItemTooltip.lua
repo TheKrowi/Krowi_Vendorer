@@ -17,9 +17,9 @@ local function ProcessItem(_tooltip, bag, slot, item)
     end
     local itemInfo = addon.GetItemInfo(bag, slot, item);
 
-    local doSell, feedback = autoSell.CheckRulesWithFeedback(itemInfo);
+    local doSell, feedback = autoSell.CheckItemWithFeedback(itemInfo);
 
-    GameTooltip_AddBlankLinesToTooltip(_tooltip, 1);
+    _tooltip:AddLine(" ");
     _tooltip:AddLine(addon.Metadata.Title);
     _tooltip:AddLine(doSell and ("|T136814:0|t " .. addon.L["This item is junk"]:SetColorLightGreen()) or ("|T136813:0|t " .. addon.L["This item is not junk"]:SetColorLightRed()));
     if addon.Options.db.profile.AutoSell.TooltipDetails == tooltipDetails.Basic then
@@ -46,7 +46,7 @@ local function ProcessItem(_tooltip, bag, slot, item)
     local itemName, _, itemQuality, itemLevel, itemMinLevel, itemType, itemSubType,
     itemStackCount, itemEquipLoc, itemTexture, sellPrice, _, _, _,
     expacID, setID, isCraftingReagent = C_Item.GetItemInfo(link);
-    GameTooltip_AddBlankLinesToTooltip(_tooltip, 1);
+    _tooltip:AddLine(" ");
     _tooltip:AddDoubleLine("itemName", itemName);
     _tooltip:AddDoubleLine("itemLink", link);
     _tooltip:AddDoubleLine("itemQuality", itemQuality);
@@ -65,24 +65,22 @@ local function ProcessItem(_tooltip, bag, slot, item)
     _tooltip:AddDoubleLine("setID", setID);
     _tooltip:AddDoubleLine("isCraftingReagent", isCraftingReagent);
     _tooltip:AddDoubleLine("IsCosmetic", itemInfo.IsCosmetic and "YES" or "NO");
-
-    _tooltip:Show();
 end
 
-local function ProcessItem100002(tooltip, localData)
-    if localData.guid and addon.Options.db.profile.Tooltip.ShowAutoSellRules then
-        local itemLocation = C_Item.GetItemLocation(localData.guid);
-        if not itemLocation or not itemLocation:IsBagAndSlot() then
-            return;
-        end
-        local bag, slot = itemLocation:GetBagAndSlot();
-        local item = Item:CreateFromBagAndSlot(bag, slot);
-        ProcessItem(tooltip, bag, slot, item);
+-- Blizzard runs this apart from its own code and shows the tooltip itself afterwards. To leave no taint behind it only
+-- adds lines: no Show or Hide, no Blizzard function that touches the tooltip and no field on it (docs/work/2026-12-25-tooltip).
+local function ProcessTooltipData(_tooltip, data)
+    if _tooltip ~= GameTooltip or not canaccesstable(data) or not canaccessvalue(data.guid) or not data.guid then
+        return;
     end
+    local itemLocation = C_Item.GetItemLocation(data.guid);
+    if not itemLocation or not itemLocation:IsBagAndSlot() then
+        return;
+    end
+    local bag, slot = itemLocation:GetBagAndSlot();
+    ProcessItem(_tooltip, bag, slot, Item:CreateFromBagAndSlot(bag, slot));
 end
 
 function tooltip.Load()
-    if addon.IsDragonflightRetail then
-        TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, ProcessItem100002);
-    end
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, ProcessTooltipData);
 end

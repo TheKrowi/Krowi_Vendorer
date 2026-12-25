@@ -1,11 +1,6 @@
 -- [[ Namespaces ]] --
 local addonName, addon = ...;
 
--- [[ Version data ]] --
-local version = (GetBuildInfo());
-local major = string.match(version, "(%d+)%.(%d+)%.(%d+)(%w?)");
-addon.IsDragonflightRetail = major == "10";
-
 -- [[ Load addon ]] --
 local loadHelper = CreateFrame("Frame");
 loadHelper:RegisterEvent("ADDON_LOADED");

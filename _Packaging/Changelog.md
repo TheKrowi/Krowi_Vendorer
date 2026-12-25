@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 - The Ignore List and Junk List tabs no longer show the vendor's filter menu, repair buttons and sell junk button on top of the lists and their search boxes
 - The Ignore List and Junk List tabs no longer show the filter menu, search box and empty boxes of Krowi's Extended Vendor UI
 - The search box of the auto sell list no longer covers the help text above it
+- The tooltip of an item in your bags shows again whether it is junk; Tooltip in the Auto Sell settings sets how much it shows, or turns it off
 
 ## 0.31 - 2026-12-24
 ### Fixed

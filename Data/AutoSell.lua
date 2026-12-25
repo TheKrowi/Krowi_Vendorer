@@ -58,18 +58,21 @@ function autoSell.CheckRuleWithFeedback(rule, itemInfo)
 
     -- If there are item types, either the type must match or when defined, also the sub type must match
     if rule.QuickItemTypes then
+        local subTypes = itemType.SubTypeList[itemInfo.ItemTypeId];
+        local typeText = itemType.List[itemInfo.ItemTypeId] or UNKNOWN;
+        local subTypeText = subTypes and subTypes[itemInfo.ItemSubTypeId] or UNKNOWN;
         local _itemType = rule.QuickItemTypes[itemInfo.ItemTypeId];
         if not _itemType then
             doSell = false;
-            tinsert(feedback, {false, "Type is " .. itemType.List[itemInfo.ItemTypeId]});
+            tinsert(feedback, {false, "Type is " .. typeText});
         else
-            tinsert(feedback, {true, "Type is " .. itemType.List[itemInfo.ItemTypeId]});
+            tinsert(feedback, {true, "Type is " .. typeText});
 
             if type(_itemType) == "table" and not _itemType[itemInfo.ItemSubTypeId] then
                 doSell = false;
-                tinsert(feedback, {false, "Sub-type is " .. itemType.SubTypeList[itemInfo.ItemTypeId][itemInfo.ItemSubTypeId]});
+                tinsert(feedback, {false, "Sub-type is " .. subTypeText});
             else
-                tinsert(feedback, {true, "Sub-type is " .. itemType.SubTypeList[itemInfo.ItemTypeId][itemInfo.ItemSubTypeId]});
+                tinsert(feedback, {true, "Sub-type is " .. subTypeText});
             end
         end
     end
@@ -108,6 +111,18 @@ function autoSell.CheckRulesWithFeedback(itemInfo)
         end
     end
     return doSell, feedback;
+end
+
+-- As the auto sell list decides: the ignore list first, then the junk list, then the rules
+function autoSell.CheckItemWithFeedback(itemInfo)
+    local itemId = C_Item.GetItemInfoInstant(itemInfo.Link);
+    if KrowiV_SavedData.IgnoredItems[itemId] then
+        return false, {{addon.L["Ignore List"], false, {}}};
+    end
+    if KrowiV_SavedData.JunkItems[itemId] then
+        return true, {{addon.L["Junk List"], true, {}}};
+    end
+    return autoSell.CheckRulesWithFeedback(itemInfo);
 end
 
 autoSell.ItemClassMatrix = {

@@ -49,12 +49,12 @@ do --[[ Rule evaluation functions ]]
 
     local function Quality_Func(quality, qualities)
         local result = qualities[quality];
-        return result, "Quality is " .. itemQuality.List[quality];
+        return result, "Quality is " .. (itemQuality.List[quality] or UNKNOWN);
     end
 
     local function InventoryType_Func(_inventoryType, inventoryTypes)
         local result = inventoryTypes[_inventoryType];
-        return result, "Inventory type is " .. inventoryType.List[_inventoryType];
+        return result, "Inventory type is " .. (inventoryType.List[_inventoryType] or UNKNOWN);
     end
 
     function criteriaType.Func(condition, itemInfo)
