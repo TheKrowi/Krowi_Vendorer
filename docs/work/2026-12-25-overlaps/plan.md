@@ -18,7 +18,9 @@ A control hidden on a list tab must come back on the Merchant tab: `repro.lua` c
 ## Proof
 - `& "E:\World of Warcraft Addon Development\Krowi_ClaudeKit\tools\lua51\lua.exe" docs\work\2026-12-25-overlaps\repro.lua`: 27 lines PASS; on `main` 12 of 27 fail.
 - The three older `repro.lua` files: every line PASS.
-- In game: to do.
+- In game (Retail 12.1.7, 2026-12-25, at Wulmort Jinglepocket), every shown control and the hint text compared on all four tabs, after a money change, on a second visit, and next to the settings: `main` has overlaps in every step, the fix none, both with Krowi's Extended Vendor UI 24.9 and without. The Merchant and Buyback tabs look as before. The Auto Sell and Auto Repair settings pages, looked at in pictures, had no overlaps. No Lua error; saved data as before, except the preset rules' ids, which every load makes anew.
+- Not seen in game: the repair buttons after a money change, since this vendor does not repair; `repro.lua` covers it.
+- Taint: read by the session, not by `krowi:taint-reviewer`, which this session did not have.
 
 ## Follow-ups
 None
