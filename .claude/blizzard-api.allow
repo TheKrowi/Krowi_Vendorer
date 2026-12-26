@@ -11,4 +11,5 @@
 
 GUI/MerchantFrame/MerchantFrame.lua hook MerchantFrame_UpdateMerchantInfo  # hides the addon's list tabs on the merchant tab
 GUI/MerchantFrame/MerchantFrame.lua hook MerchantFrame_UpdateBuybackInfo  # hides the addon's list tabs on the buyback tab, and shows its own on tab 3
+GUI/MerchantFrame/MerchantFrame.lua hook MerchantFrame_UpdateRepairButtons  # hides the unprotected repair buttons on the addon's list tabs after a money change; only reads selectedTab and hides (docs/work/2026-12-25-overlaps)
 GUI/MerchantFrame/MerchantFrame.lua hook MerchantFrame:Show  # shows the auto-sell list with the merchant window
