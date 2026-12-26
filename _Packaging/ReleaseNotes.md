@@ -52,3 +52,16 @@
 - Krowi_Menu library updated to 2.3
 - Krowi_PopupDialog library updated to 2.1
 - Krowi_Util library updated to 2.8
+
+### Fixed (0.32)
+- Searching the item lists also finds items that were added after you opened the vendor
+- Items you sold no longer come back in the item lists when you change the search
+- The auto sell list keeps showing only what you searched for when your bags change
+- The search on the Ignore List and Junk List tabs is no longer emptied when your bags change
+- The word "Search" no longer stays visible under the text you type in the item lists
+- Clicking an item in the auto sell list no longer sells another item that moved to its bag slot in the meantime
+- Sell All Items no longer shows a tooltip about a Shift-click that does not exist
+- The Ignore List and Junk List tabs no longer show the vendor's filter menu, repair buttons and sell junk button on top of the lists and their search boxes
+- The Ignore List and Junk List tabs no longer show the filter menu, search box and empty boxes of Krowi's Extended Vendor UI
+- The search box of the auto sell list no longer covers the help text above it
+- Hovering an item in your bags shows again whether it is junk, now in a small box next to the tooltip; Tooltip in the Auto Sell settings sets how much it shows, or turns it off

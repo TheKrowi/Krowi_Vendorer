@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 0.32
+## 0.32 - 2026-12-26
 ### Fixed
 - Searching the item lists also finds items that were added after you opened the vendor
 - Items you sold no longer come back in the item lists when you change the search
