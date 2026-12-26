@@ -19,9 +19,10 @@ A control hidden on a list tab must come back on the Merchant tab: `repro.lua` c
 - `& "E:\World of Warcraft Addon Development\Krowi_ClaudeKit\tools\lua51\lua.exe" docs\work\2026-12-25-overlaps\repro.lua`: 27 lines PASS; on `main` 12 of 27 fail.
 - The three older `repro.lua` files: every line PASS.
 - In game (Retail 12.1.7, 2026-12-25, at Wulmort Jinglepocket), every shown control and the hint text compared on all four tabs, after a money change, on a second visit, and next to the settings: `main` has overlaps in every step, the fix none, both with Krowi's Extended Vendor UI 24.9 and without. The Merchant and Buyback tabs look as before. The Auto Sell and Auto Repair settings pages, looked at in pictures, had no overlaps. No Lua error; saved data as before, except the preset rules' ids, which every load makes anew.
-- Not seen in game: the repair buttons after a money change, since this vendor does not repair; `repro.lua` covers it.
+- Repair buttons after a money change (2026-12-26): `repro-repair.lua` runs Blizzard's own `MerchantFrame.lua` (12.1.7.71586) under the addon's file: 65 of 65 PASS, 12 FAIL without the `MerchantFrame_UpdateRepairButtons` hook. In game (Retail 12.1.7) at Jeeves, a vendor that repairs, with Krowi's Extended Vendor UI and without: with the repair hammer on, two purchases on each list tab made Blizzard show the buttons, and they stayed hidden; the Merchant tab showed them again. A real click on a row of the auto sell list sold that item only. The junk box showed at the vendor and at the bank without covering the tooltip. No Lua error, bags as before.
+- Not seen in game: the guild repair button (`repro-repair.lua` covers it), the gamepad interface style, and the junk box in combat and in instances.
 - Look: Krowi saw the before and after pictures and approved them (2026-12-25).
-- Taint: read by the session, not by `krowi:taint-reviewer`, which this session did not have.
+- Taint: `krowi:taint-reviewer` on `0.31..HEAD` (2026-12-25): the hook is safe, nothing blocking.
 
 ## Follow-ups
 None
