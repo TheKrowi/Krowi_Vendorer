@@ -28,7 +28,7 @@ Brief: [brief.md](brief.md). Status: in work
   - Check 6: with both Unusable Equipment switches off, both are off after a reload. With the account one on again, it is on and the character's still off after the next.
   - Check 8, on real data: one saved account rule still matched three armor sub types that were unticked on its page. After the run its matching list was right; the other rules' lists did not change.
   - `Read-GameErrors.ps1` after the client closed: 0 errors of the addon. The saved rules were put back, compared by value with the copy made before.
-- Issue 31: `C_Item.GetItemInfo(link)` gave the same item level as `GetDetailedItemLevelInfo` and `GetCurrentItemLevel` for all 36 items worn and in the bags (levels 1 to 341, crafted ones included). No fault found, so no work item from this.
+- Issue 31: `C_Item.GetItemInfo(link)` gave the same item level as `GetDetailedItemLevelInfo` and `GetCurrentItemLevel` for all 32 pieces of equipment worn and in the bags (levels 1 to 341, crafted ones included). No fault found, so no work item from this.
 
 ## Follow-ups
 None
