@@ -1,7 +1,7 @@
 # Brief: auto sell rules that do what their page says
 Asked by Krowi (maintainer), 2026-12-27, after going through [the audit of the auto sell rules](https://claude.ai/artifact/UXFxKfYnwgNyJeYmw468XX): "All looks fine as suggested or recommended, and the things we settled on."
 Source: the audit's *Bugs to fix first* and *A new rule matches everything*. This is step 1 of its recommended order.
-Status: signed (agent, 2026-12-27)
+Status: done (merged 2026-12-27, PR 53)
 
 ## What you want and why
 A rule should sell what its page says and nothing else. Today unticking a sub type changes nothing, one combination of item types breaks the addon at every login, Unusable Equipment cannot be turned off, and a rule that was just added puts everything in the bags on the sell list. The fixes go to players before the new rules page, on the current page and in the current saved format.

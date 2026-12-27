@@ -1,5 +1,5 @@
 # Plan: auto sell rules that do what their page says
-Brief: [brief.md](brief.md). Status: in work
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Objects/AutoSellRule.lua`: `MakeQuickItemTypes` rewritten, `IsEmpty` new.
@@ -29,10 +29,10 @@ Brief: [brief.md](brief.md). Status: in work
   - Check 8, on real data: one saved account rule still matched three armor sub types that were unticked on its page. After the run its matching list was right; the other rules' lists did not change.
   - `Read-GameErrors.ps1` after the client closed: 0 errors of the addon. The saved rules were put back, compared by value with the copy made before.
 - Krowi's look at the new line, from a screenshot, 2026-12-27: "looks ok".
-- Issue 31: `C_Item.GetItemInfo(link)` gave the same item level as `GetDetailedItemLevelInfo` and `GetCurrentItemLevel` for all 32 pieces of equipment worn and in the bags (levels 1 to 341, crafted ones included). No fault found, so no work item from this.
+- Issue 31: `C_Item.GetItemInfo(link)` gave the same item level as `GetDetailedItemLevelInfo` and `GetCurrentItemLevel` for all 32 pieces of equipment worn and in the bags (levels 1 to 341, crafted ones included). This was outside Timewalking; the issue is about a rule inside a Timewalking dungeon, so it is neither confirmed nor ruled out, and stays open for a work item of its own.
 
 ## Follow-ups
-None
+None. The new text is on CurseForge since the merge (2026-12-27). The release, 0.33, is asked for on its own.
 
 ## Review findings
 | Finding | Fixed in | Lesson |
