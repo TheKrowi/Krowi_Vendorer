@@ -82,6 +82,12 @@ do -- [[ Rule ]]
                     fontSize = "medium",
                     hidden = function() return not rule.IsInvalid; end
                 },
+                EmptyRule = {
+                    order = OrderPP(), type = "description", width = "full",
+                    name = addon.L["Empty Rule"]:SetColorLightRed(),
+                    fontSize = "medium",
+                    hidden = function() return not autoSellRule.IsEmpty(rule); end
+                },
                 ItemTypeHeader = {
                     order = OrderPP(), type = "header",
                     name = addon.L["Item types and sub types"]
@@ -94,7 +100,7 @@ do -- [[ Rule ]]
                             order = OrderPP(), type = "description", width = rule.IsPreset and "full" or AdjustedWidth(1.1),
                             name = addon.L["No item types"],
                             fontSize = "medium",
-                            hidden = function() return rule.ItemTypes and #rule.ItemTypes > 0; end
+                            hidden = function() return autoSellRule.IsEmpty(rule) or rule.ItemTypes and #rule.ItemTypes > 0; end
                         },
                         ItemTypesAreReadOnly = {
                             order = OrderPP(), type = "description", width = rule.IsPreset and "full" or AdjustedWidth(1.1),
@@ -123,7 +129,7 @@ do -- [[ Rule ]]
                             order = OrderPP(), type = "description", width = rule.IsPreset and "full" or AdjustedWidth(1.1),
                             name = addon.L["No conditions"],
                             fontSize = "medium",
-                            hidden = function() return rule.Conditions and #rule.Conditions > 0; end,
+                            hidden = function() return autoSellRule.IsEmpty(rule) or rule.Conditions and #rule.Conditions > 0; end,
                             disabled = function() return rule.IsPreset; end
                         },
                         ConditionsAreReadOnly = {
@@ -445,7 +451,13 @@ local function AddUnusableEquipmentRule(_scope)
     -- Data taken from https://wowpedia.fandom.com/wiki/Proficiency
     local rules = GetRules(_scope);
     local rule, isNew = autoSellRule.CreateNewRule(rules, "Rule-UnusableEquipment", addon.L["Unusable Equipment"] .. " (Preset)");
-    rule.IsDisabled = false; -- Do not disable this rule for now
+    if isNew and _scope == scope.Character then -- A new character starts with what the player chose for the account
+        for _, accountRule in next, GetRules(scope.Account) do
+            if accountRule.Guid == rule.Guid then
+                rule.IsDisabled = accountRule.IsDisabled;
+            end
+        end
+    end
     rule.IsPreset = true;
     rule.ItemTypes = nil;
     rule.Conditions = nil;
@@ -497,6 +509,7 @@ function autoSell.PostLoad()
         table.sort(rules, SortRules);
         local scopeName = addon.Objects.ScopeList[_scope];
         for _, rule in next, rules do
+            autoSellRule.MakeQuickItemTypes(rule); -- The saved one can be from a version that made it wrong
             autoSell.AddRuleTable(scopeName, rule);
             if rule.ItemTypes then
                 for _, _itemType in next, rule.ItemTypes do

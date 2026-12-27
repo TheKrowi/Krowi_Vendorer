@@ -4,9 +4,10 @@ addon.Data.AutoSell = {};
 local autoSell = addon.Data.AutoSell;
 local criteriaType = addon.Objects.CriteriaType;
 local itemType = addon.Objects.ItemType;
+local autoSellRule = addon.Objects.AutoSellRule;
 
 function autoSell.CheckRule(rule, itemInfo)
-    if rule.IsDisabled or rule.IsInvalid then
+    if rule.IsDisabled or rule.IsInvalid or autoSellRule.IsEmpty(rule) then
         return false;
     end
 
@@ -50,7 +51,7 @@ function autoSell.CheckRules(itemInfo)
 end
 
 function autoSell.CheckRuleWithFeedback(rule, itemInfo)
-    if rule.IsDisabled or rule.IsInvalid then
+    if rule.IsDisabled or rule.IsInvalid or autoSellRule.IsEmpty(rule) then
         return nil; -- Do not add feedback about this
     end
 

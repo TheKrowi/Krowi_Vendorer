@@ -62,7 +62,7 @@ local function Hover(o)
             ItemType = { List = { [2] = "Weapon" }, SubTypeList = { [2] = { [0] = "Axe" } } },
             ItemQuality = { List = { [1] = "Common" } }, InventoryType = { List = { [1] = "Head" } },
             EqualityOperator = { List = { "<" }, Func = { function(a, b) return a < b end } },
-            AutoSellRule = { TooltipDetails = { Enum = Enum2({ "None", "Basic", "Rules", "Detailed" }) } },
+            AutoSellRule = { IsEmpty = function(rule) return not rule.ItemTypes and not rule.Conditions end, TooltipDetails = { Enum = Enum2({ "None", "Basic", "Rules", "Detailed" }) } },
         },
         GetCurrentCharacter = function() return { Rules = {} } end,
         GetItemInfo = function() return { Bag = 0, Slot = 1, Link = "link", ItemLevel = 10, ItemTypeId = o.class or 2, ItemSubTypeId = o.sub or 0, Quality = o.quality or 1, InventoryType = o.inv or 1 } end,

@@ -53,18 +53,30 @@ do -- [[ Creation and modification ]]
         return newRule, true;
     end
 
+    -- Per item type: true for the whole type, or a table with the selected sub types.
+    -- nil when the rule has no item types, since it then applies to all of them
     function autoSellRule.MakeQuickItemTypes(rule)
-        rule.QuickItemTypes = {};
+        if not rule.ItemTypes or #rule.ItemTypes == 0 then
+            rule.QuickItemTypes = nil;
+            return;
+        end
+        local quickItemTypes = {};
         for _, _itemType in next, rule.ItemTypes do
-            if not _itemType.IsInvalid then
-                rule.QuickItemTypes[_itemType.Type] = rule.QuickItemTypes[_itemType.Type] or (_itemType.SubTypes and {} or true);
-                if _itemType.SubTypes then
-                    for itemSubTypeId, _ in next, _itemType.SubTypes do
-                        rule.QuickItemTypes[_itemType.Type][itemSubTypeId] = true;
+            if _itemType.Type and not _itemType.IsInvalid then
+                if not _itemType.SubTypes then
+                    quickItemTypes[_itemType.Type] = true;
+                elseif quickItemTypes[_itemType.Type] ~= true then -- The whole type covers its sub types
+                    local quickSubTypes = quickItemTypes[_itemType.Type] or {};
+                    for itemSubTypeId, isSelected in next, _itemType.SubTypes do
+                        if isSelected then
+                            quickSubTypes[itemSubTypeId] = true;
+                        end
                     end
+                    quickItemTypes[_itemType.Type] = quickSubTypes;
                 end
             end
         end
+        rule.QuickItemTypes = quickItemTypes;
     end
 
     function autoSellRule.SetSubItemType(itemType, index, value)
@@ -155,6 +167,11 @@ do -- [[ Creation and modification ]]
 end
 
 do -- [[ Validation ]]
+    -- Without item types and conditions there is nothing to match on; such a rule sells nothing
+    function autoSellRule.IsEmpty(rule)
+        return not (rule.ItemTypes and #rule.ItemTypes > 0) and not (rule.Conditions and #rule.Conditions > 0);
+    end
+
     local function CheckIfItemTypesAreInvalid(itemTypes)
         if not itemTypes then
             return;
