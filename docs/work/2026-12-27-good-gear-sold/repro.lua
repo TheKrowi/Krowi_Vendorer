@@ -74,13 +74,13 @@ for _, id in ipairs { 24, 33, 151 } do difficulty = id run("Timewalking " .. id,
 difficulty = 1 run("a normal dungeon", plain)
 difficulty, effectiveLevel = 0, 60 run("Party Sync", scaled)
 local _, text = matches(rule(1, 300), item(100))
-check("the tooltip says why", text:find("Not used while scaled down", 1, true) ~= nil, true)
+check("the tooltip says why", text:find("Never met while scaled down", 1, true) ~= nil, true)
 _, text = matches(rule(5, 50), item(100))
-check("not for a lower limit", text:find("Not used while scaled down", 1, true) == nil, true)
+check("not for a lower limit", text:find("Never met while scaled down", 1, true) == nil, true)
 check("a rule without an item level", matches({ Name = "S", Conditions = { { CriteriaType = criteria.Soulbound } } }, item(100)), true)
 effectiveLevel = 90
 _, text = matches(rule(1, 300), item(100))
-check("not at the own level", text:find("Not used while scaled down", 1, true) == nil, true)
+check("not at the own level", text:find("Never met while scaled down", 1, true) == nil, true)
 
 -- [[ Two of an item on a list ]] --
 load("GUI/ScrollableList/ScrollableListMixin") load("GUI/ItemList/ItemListFrame")

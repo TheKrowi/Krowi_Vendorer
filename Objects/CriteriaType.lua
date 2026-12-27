@@ -52,7 +52,7 @@ do --[[ Rule evaluation functions ]]
         local text = "Item level is " .. equalityOperator.List[operator] .. " " .. value;
         -- A lowered item level would pass an upper limit, and good gear would be sold
         if operator <= equalityOperator.Enum.EqualTo and IsScaledDown() then
-            return false, text .. " (" .. addon.L["Not used while scaled down"] .. ")";
+            return false, text .. " (" .. addon.L["Never met while scaled down"] .. ")";
         end
         return equalityOperator.Func[operator](itemLevel, value), text;
     end

@@ -92,4 +92,4 @@ L["Rules"] = true
 L["At least one inventory type must be selected"] = true
 L["This item is junk"] = "This item is junk"
 L["This item is not junk"] = "This item is not junk"
-L["Not used while scaled down"] = "not used while your level is scaled down"
+L["Never met while scaled down"] = "never met while your level is scaled down"
