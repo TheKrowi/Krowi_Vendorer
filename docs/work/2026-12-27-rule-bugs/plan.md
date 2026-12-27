@@ -22,7 +22,13 @@ Brief: [brief.md](brief.md). Status: in work
 ## Proof
 - `& "E:\World of Warcraft Addon Development\Krowi_ClaudeKit\tools\lua51\lua.exe" docs\work\2026-12-27-rule-bugs\repro.lua`: every line PASS. On `main` before the fix: 18 of 48 fail.
 - The older `repro*.lua` files: every line PASS.
-- In game: to do.
+- In game, Retail 12.1.7, 2026-12-27, build of `8d80512`, on the rules saved by the released version:
+  - Check 4: the sell list held 5 of the 105 items in the bags, before and after an empty rule was added, and again after a reload with that rule saved.
+  - Check 5: the red line shows on the empty rule, goes when an item type is added ("This rule is not valid" takes its place) and comes back when it is deleted. Clicked on the page, seen on captures.
+  - Check 6: with both Unusable Equipment switches off, both are off after a reload. With the account one on again, it is on and the character's still off after the next.
+  - Check 8, on real data: one saved account rule still matched three armor sub types that were unticked on its page. After the run its matching list was right; the other rules' lists did not change.
+  - `Read-GameErrors.ps1` after the client closed: 0 errors of the addon. The saved rules were put back, compared by value with the copy made before.
+- Issue 31: `C_Item.GetItemInfo(link)` gave the same item level as `GetDetailedItemLevelInfo` and `GetCurrentItemLevel` for all 36 items worn and in the bags (levels 1 to 341, crafted ones included). No fault found, so no work item from this.
 
 ## Follow-ups
 None
@@ -30,3 +36,4 @@ None
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| None (`/code-review`, medium, 2026-12-27) | | |
