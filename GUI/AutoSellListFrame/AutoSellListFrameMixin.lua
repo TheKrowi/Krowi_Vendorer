@@ -272,7 +272,7 @@ local function ItemOnClick(self, button)
     elseif button == "RightButton" then -- Ignore item
         KrowiV_SavedData.IgnoredItems[(C_Item.GetItemInfoInstant(self.ElementData.Link))] = true;
         KrowiV_SavedData.JunkItems[(C_Item.GetItemInfoInstant(self.ElementData.Link))] = nil;
-        frame:RemoveListItem(self.ElementData);
+        frame:RemoveSameListItems(self.ElementData);
         KrowiV_EmbeddedIgnoreListFrame:Update();
         KrowiV_EmbeddedJunkListFrame:Update();
     end

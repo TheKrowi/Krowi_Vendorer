@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 - A rule that lists the same item type twice no longer gives an error at every login, and sells what either of the two selects
 - A rule without item types but with conditions applies to all item types again after you delete its last item type, as its page says
 - Unusable Equipment stays off when you turn it off; Account Rules and Character Rules each have their own switch for it
+- Auto sell rules for items below or at an item level no longer sell your gear in Timewalking and Party Sync, where item levels are scaled down
+- Ignoring an item in the auto sell list also takes the other stacks of it off the list, so Sell All Items no longer sells them
 
 ### Changed
 - A rule without item types and conditions sells nothing, and its page says so; before, a rule you just added put everything in your bags on the auto sell list

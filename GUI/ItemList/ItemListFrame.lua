@@ -6,7 +6,7 @@ local itemList = addon.GUI.ItemListFrame;
 
 function itemList.LeftItemOnClick(self, frame)
     frame:AppendListItem(dualItemListSide.Right, self.ElementData.Link, self.ElementData.Icon, self.ElementData.Color, self.ElementData.Name);
-    frame:RemoveListItem(dualItemListSide.Left, self.ElementData);
+    frame:RemoveSameListItems(dualItemListSide.Left, self.ElementData);
 end
 
 function itemList.RightItemOnClick(self, frame)

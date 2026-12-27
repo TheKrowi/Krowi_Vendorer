@@ -70,6 +70,17 @@ function KrowiV_ScrollableListMixin:RemoveListItem(elementData)
     self.DataProvider:RemoveIndex(index);
 end
 
+-- Every row of the same item, since the ignore and junk lists hold item ids
+function KrowiV_ScrollableListMixin:RemoveSameListItems(elementData)
+    local itemId = C_Item.GetItemInfoInstant(elementData.Link);
+    for i = #self.Items, 1, -1 do
+        local item = self.Items[i];
+        if C_Item.GetItemInfoInstant(item.Link) == itemId then
+            self:RemoveListItem(item);
+        end
+    end
+end
+
 function KrowiV_ScrollableListMixin:SetListItemsOnClick(func)
     self.ListItemsOnClick = func;
 end
