@@ -21,6 +21,10 @@ function KrowiV_SingleItemListFrameMixin:RemoveListItem(elementData)
     self.EmbeddedItemList:RemoveListItem(elementData);
 end
 
+function KrowiV_SingleItemListFrameMixin:RemoveSameListItems(elementData)
+    self.EmbeddedItemList:RemoveSameListItems(elementData);
+end
+
 function KrowiV_SingleItemListFrameMixin:SetListItemsOnClick(func)
     self.EmbeddedItemList:SetListItemsOnClick(func);
 end

@@ -24,6 +24,14 @@ function KrowiV_DualItemListMixin:RemoveListItem(side, elementData)
     end
 end
 
+function KrowiV_DualItemListMixin:RemoveSameListItems(side, elementData)
+    if side == addon.Objects.DualItemListSide.Left then
+        self.LeftList:RemoveSameListItems(elementData);
+    elseif side == addon.Objects.DualItemListSide.Right then
+        self.RightList:RemoveSameListItems(elementData);
+    end
+end
+
 function KrowiV_DualItemListMixin:SetListItemsOnClick(side, func)
     if side == addon.Objects.DualItemListSide.Left then
         self.LeftList:SetListItemsOnClick(func);

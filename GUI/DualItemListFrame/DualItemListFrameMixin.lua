@@ -29,6 +29,14 @@ function KrowiV_DualItemListFrameMixin:RemoveListItem(side, elementData)
     end
 end
 
+function KrowiV_DualItemListFrameMixin:RemoveSameListItems(side, elementData)
+    if side == dualItemListSide.Left then
+        self.EmbeddedItemList.LeftList:RemoveSameListItems(elementData);
+    elseif side == dualItemListSide.Right then
+        self.EmbeddedItemList.RightList:RemoveSameListItems(elementData);
+    end
+end
+
 function KrowiV_DualItemListFrameMixin:SetListItemsOnClick(side, func)
     if side == dualItemListSide.Left then
         self.EmbeddedItemList.LeftList:SetListItemsOnClick(func);

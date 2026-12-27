@@ -36,9 +36,25 @@ function criteriaType.GetCriteriaTypeList()
 end
 
 do --[[ Rule evaluation functions ]]
+    local timewalkingDifficulties = { -- Dungeon, raid and raid finder
+        [24] = true,
+        [33] = true,
+        [151] = true
+    };
+
+    -- Timewalking and Party Sync lower the level of the player's items too
+    local function IsScaledDown()
+        local difficultyId = select(3, GetInstanceInfo());
+        return timewalkingDifficulties[difficultyId] or UnitEffectiveLevel("player") < UnitLevel("player");
+    end
+
     local function ItemLevel_Func(itemLevel, operator, value)
-        local result = equalityOperator.Func[operator](itemLevel, value);
-        return result, "Item level is " .. equalityOperator.List[operator] .. " " .. value;
+        local text = "Item level is " .. equalityOperator.List[operator] .. " " .. value;
+        -- A lowered item level would pass an upper limit, and good gear would be sold
+        if operator <= equalityOperator.Enum.EqualTo and IsScaledDown() then
+            return false, text .. " (" .. addon.L["Not used while scaled down"] .. ")";
+        end
+        return equalityOperator.Func[operator](itemLevel, value), text;
     end
 
     local function Soulbound_Func(bag, slot)
