@@ -1,6 +1,6 @@
 # Brief: rules and the auto sell list never sell gear the player means to keep
 Asked by Krowi (maintainer), 2026-12-27, about [issue 31](https://github.com/TheKrowi/Krowi_Vendorer/issues/31): "You should look at it." [Issue 26](https://github.com/TheKrowi/Krowi_Vendorer/issues/26) (its reporter: Krowi) was found to have the same outcome and is fixed with it.
-Status: signed (agent, 2026-12-27)
+Status: done
 
 ## What you want and why
 In a Timewalking dungeon the game scales the player's gear down. A rule such as "item level below 300" can then match everything worn or carried, and a vendor on a mount sells it all. The other way to lose gear: ignoring an item in the auto sell list takes away one row, while a second one of it stays on the list and Sell All Items sells it. Neither may happen in 0.33.
