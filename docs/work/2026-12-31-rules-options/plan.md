@@ -1,0 +1,32 @@
+# Plan: One list of auto sell rules, in the shared options window
+Brief: [brief.md](brief.md). Status: building
+
+## Files that change
+- `Libs/`: Krowi_Util to its unreleased `main` (`SavedData/`), Krowi_Options 2.2 new, the four Ace settings libraries gone.
+- `Settings/` (new): the settings, the owner of `KrowiV_SavedData`, the two migration steps.
+- `Objects/AutoSellRule.lua`, `Data/Rules.lua` (new), `Data/AutoSell.lua`: a rule's shape, the one list with its switches, the matching.
+- `Options/Window/` (new) in place of the AceConfig pages.
+- `GUI/`, `Icon.lua`, `Globals.lua`, `Krowi_Vendorer.lua`: read the new settings and saved data.
+- `Localization/enUS.lua`, `deDE.lua`; `CLAUDE.md`; `_Packaging/Changelog.md`.
+
+## Order of work
+1. Saving, conversion, rules and matching, with `test-conversion.lua`.
+2. The options window, with `test-window.lua`.
+3. Taint review, then Krowi looks at it on Retail.
+4. German texts, the full check in game, code review.
+5. Krowi_Util 2.10 released, submodule moved to it, merge, strings to CurseForge.
+
+## Risks
+- Selling something 0.33 kept: the comparison runs 0.33's own code next to the new one, item by item.
+- Krowi's own rules lost in a try of the conversion: `SavedVariables\Krowi_Vendorer.lua` and its `.bak` are copied aside with the client closed, and put back before each new try.
+- Krowi_Util's `SavedData/` has never run in the game: it does here first, before its release.
+
+## Proof
+- `git archive 38e5de7 Objects Data Options Globals.lua Krowi_Vendorer.lua` into a folder, then `lua51\lua.exe docs\work\2026-12-31-rules-options\test-conversion.lua <folder>`: all pass (Done when 1 to 9).
+
+## Follow-ups
+None yet. After the beta: the four new conditions Krowi wants (item name, vendor price, transmog known, item level against worn), as a work item of its own.
+
+## Review findings
+| Finding | Fixed in | Lesson |
+|---|---|---|

@@ -10,13 +10,9 @@ function loadHelper:OnEvent(event, arg1, arg2)
         if arg1 == "Krowi_Vendorer" then -- This always needs to load
             addon.Objects.ItemType.Load();
 
-            addon.Options:Load(); -- Needs ItemType
+            addon.Settings.Migrations.Load(); -- The saved variables, before anything reads one
 
-            KrowiV_SavedData = KrowiV_SavedData or {};
-            KrowiV_SavedData.IgnoredItems = KrowiV_SavedData.IgnoredItems or {};
-            KrowiV_SavedData.JunkItems = KrowiV_SavedData.JunkItems or {};
-
-            addon.Icon:Load();
+            addon.Icon.LoadFromSettings();
 
             addon.GUI.ItemTooltip.Load();
         end

@@ -3,11 +3,11 @@ local _, addon = ...;
 addon.GUI.ItemTooltip = {};
 local tooltip = addon.GUI.ItemTooltip;
 local autoSell = addon.Data.AutoSell;
-local tooltipDetails = addon.Objects.AutoSellRule.TooltipDetails.Enum;
+local tooltipDetails = addon.Objects.TooltipDetail;
 
 -- Returns whether there is anything to show
 local function AddItemLines(_tooltip, bag, slot, item)
-    if addon.Options.db.profile.AutoSell.TooltipDetails == tooltipDetails.None then
+    if addon.Settings.Get("autoSell.tooltipDetail") == tooltipDetails.None then
         return false;
     end
 
@@ -22,7 +22,7 @@ local function AddItemLines(_tooltip, bag, slot, item)
 
     _tooltip:AddLine(addon.Metadata.Title);
     _tooltip:AddLine(doSell and ("|T136814:0|t " .. addon.L["This item is junk"]:SetColorLightGreen()) or ("|T136813:0|t " .. addon.L["This item is not junk"]:SetColorLightRed()));
-    if addon.Options.db.profile.AutoSell.TooltipDetails == tooltipDetails.Basic then
+    if addon.Settings.Get("autoSell.tooltipDetail") == tooltipDetails.Basic then
         return true;
     end
 
@@ -30,7 +30,7 @@ local function AddItemLines(_tooltip, bag, slot, item)
         local ruleName, doSellRule, ruleResults = unpack(result);
         local ruleText = addon.L["TAB"] .. "|T13681" .. (doSellRule and "4" or "3") .. ":0|t " .. ruleName;
         _tooltip:AddLine(doSellRule and ruleText:SetColorLightGreen() or ruleText:SetColorLightRed());
-        if addon.Options.db.profile.AutoSell.TooltipDetails == tooltipDetails.Detailed then
+        if addon.Settings.Get("autoSell.tooltipDetail") == tooltipDetails.Detailed then
             for _, _result in next, ruleResults do
                 local conditionResult, text = unpack(_result);
                 local conditionText = addon.L["TAB"] .. addon.L["TAB"] .. "|T13681" .. (conditionResult and "4" or "3") .. ":0|t " .. text;
@@ -39,7 +39,7 @@ local function AddItemLines(_tooltip, bag, slot, item)
         end
     end
 
-    if not addon.Options.db.profile.Debug.TooltipShowItemInfo then
+    if not addon.Settings.Get("autoSell.tooltipItemInfo") then
         return true;
     end
 

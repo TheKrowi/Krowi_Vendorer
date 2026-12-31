@@ -8,11 +8,12 @@ local itemQuality = addon.Objects.ItemQuality;
 local inventoryType = addon.Objects.InventoryType;
 local itemLocation = ItemLocation:CreateEmpty();
 
-criteriaType.Enum = addon.Util.Enum2{
-    "ItemLevel",
-    "Soulbound",
-    "Quality",
-    "InventoryType"
+-- Saved in the rules: a new one takes the next number, none changes or comes back
+criteriaType.Enum = {
+    ItemLevel = 1,
+    Soulbound = 2,
+    Quality = 3,
+    InventoryType = 4
 };
 
 local criteriaTypeList
@@ -114,12 +115,12 @@ do --[[ Rule validity checking ]]
         elseif condition.CriteriaType == criteriaType.Enum.Soulbound then
             return true, "";
         elseif condition.CriteriaType == criteriaType.Enum.Quality then
-            if condition.NumSelectedQualities == 0 then
-                return false, addon.L["At least one quality must be selected"];
+            if next(condition.Qualities or {}) == nil then
+                return false, desc .. addon.L["At least one quality must be selected"];
             end
         elseif condition.CriteriaType == criteriaType.Enum.InventoryType then
-            if condition.NumSelectedInventoryTypes == 0 then
-                return false, addon.L["At least one inventory type must be selected"];
+            if next(condition.InventoryTypes or {}) == nil then
+                return false, desc .. addon.L["At least one inventory type must be selected"];
             end
         end
         return true, "";

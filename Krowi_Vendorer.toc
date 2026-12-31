@@ -5,7 +5,7 @@
 ## Version: 0.33
 ## Author: Krowi-Frostmane EU
 ## LoadWith: Blizzard_MerchantFrame
-## SavedVariables: KrowiV_Options, KrowiV_SavedData
+## SavedVariables: KrowiV_Options, KrowiV_SavedData, KrowiV_Settings
 ## Notes: Manage your inventory when selling to vendors with ignore lists, junk lists, and powerful auto-sell rules
 ## AddonCompartmentFuncOnEnter: KrowiV_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: KrowiV_OnAddonCompartmentLeave
@@ -35,10 +35,12 @@ Globals.lua
 
 Objects\Files.xml
 
+Settings\Files.xml
+
+Data\Files.xml
+
 Options\Files.xml
 Libs\Krowi_Util\Icon.lua
 Icon.lua
-
-Data\Files.xml
 
 GUI\Files.xml

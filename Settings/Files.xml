@@ -1,0 +1,8 @@
+<Ui>
+    <Script file="..\Libs\Krowi_Util\SavedData\Store.lua" />
+    <Script file="..\Libs\Krowi_Util\SavedData\Migrations.lua" />
+    <Script file="..\Libs\Krowi_Util\SavedData\Owner.lua" />
+    <Script file="Declarations.lua" />
+    <Script file="SavedData.lua" />
+    <Script file="Migrations.lua" />
+</Ui>

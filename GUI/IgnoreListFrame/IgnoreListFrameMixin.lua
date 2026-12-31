@@ -2,6 +2,7 @@
 local _, addon = ...;
 local itemListFrame = addon.GUI.ItemListFrame;
 local dualItemListSide = addon.Objects.DualItemListSide;
+local savedData = addon.SavedVariables.SavedData;
 local frame;
 
 KrowiV_IgnoreListFrameMixin = {};
@@ -26,15 +27,14 @@ function KrowiV_IgnoreListFrameMixin:OnHide()
 end
 
 local function LeftItemOnClick(self)
-    KrowiV_SavedData.IgnoredItems[(C_Item.GetItemInfoInstant(self.ElementData.Link))] = true;
-    KrowiV_SavedData.JunkItems[(C_Item.GetItemInfoInstant(self.ElementData.Link))] = nil;
+    savedData.SetIgnored((C_Item.GetItemInfoInstant(self.ElementData.Link)), true);
     itemListFrame.LeftItemOnClick(self, frame);
     KrowiV_EmbeddedJunkListFrame:Update();
     KrowiV_AutoSellListFrame:Update();
 end
 
 local function RightItemOnClick(self)
-    KrowiV_SavedData.IgnoredItems[(C_Item.GetItemInfoInstant(self.ElementData.Link))] = nil;
+    savedData.SetIgnored((C_Item.GetItemInfoInstant(self.ElementData.Link)), false);
     itemListFrame.RightItemOnClick(self, frame);
     KrowiV_EmbeddedJunkListFrame:Update();
     KrowiV_AutoSellListFrame:Update();
@@ -47,7 +47,7 @@ local function PopulateLeftListFrame()
             if not item:IsItemEmpty() then
                 item:ContinueOnItemLoad(function()
                     local itemId = item:GetItemID();
-                    if KrowiV_SavedData.IgnoredItems[itemId] then
+                    if savedData.Get("IgnoredItems")[itemId] then
                         return;
                     end
                     local link = item:GetItemLink();
@@ -62,7 +62,7 @@ local function PopulateLeftListFrame()
 end
 
 local function PopulateRightListFrame()
-    for itemId, _ in next, KrowiV_SavedData.IgnoredItems do
+    for itemId, _ in next, savedData.Get("IgnoredItems") do
         local item = Item:CreateFromItemID(itemId);
         item:ContinueOnItemLoad(function()
             local link = item:GetItemLink();

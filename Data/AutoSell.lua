@@ -5,90 +5,69 @@ local autoSell = addon.Data.AutoSell;
 local criteriaType = addon.Objects.CriteriaType;
 local itemType = addon.Objects.ItemType;
 local autoSellRule = addon.Objects.AutoSellRule;
+local rules = addon.Data.Rules;
+local savedData = addon.SavedVariables.SavedData;
 
+-- Whether the rule matches the item, on or off
 function autoSell.CheckRule(rule, itemInfo)
-    if rule.IsDisabled or rule.IsInvalid or autoSellRule.IsEmpty(rule) then
+    if autoSellRule.IsEmpty(rule) or autoSellRule.IsInvalid(rule) then
         return false;
     end
 
-    -- If there are item types, either the type must match or when defined, also the sub type must match
-    if rule.QuickItemTypes then
-        local _itemType = rule.QuickItemTypes[itemInfo.ItemTypeId];
-        if not _itemType then
-            return false;
-        end
-
-        if type(_itemType) == "table" and not _itemType[itemInfo.ItemSubTypeId] then
-            return false;
-        end
+    local _, isSubType = autoSellRule.MatchItemType(rule, itemInfo.ItemTypeId, itemInfo.ItemSubTypeId);
+    if not isSubType then
+        return false;
     end
 
     -- If there are conditions, all conditions must match
-    if rule.Conditions then
-        for _, condition in next, rule.Conditions do
-            local result = criteriaType.Func(condition, itemInfo);
-            if not result then
-                return false;
-            end
+    for _, condition in ipairs(rule.Conditions or {}) do
+        if not criteriaType.Func(condition, itemInfo) then
+            return false;
         end
     end
 
     return true;
 end
 
+-- Nothing sells by the rules while the saved data could not be read (Settings/Migrations.lua)
+local function CanSell(rule)
+    return not addon.Settings.Migrations.OnHold and rules.IsOnHere(rule);
+end
+
+-- The first rule that is on for this character and matches the item
 function autoSell.CheckRules(itemInfo)
-    for _, rule in next, KrowiV_SavedData.Rules do
-        if autoSell.CheckRule(rule, itemInfo) then
-            return true;
-        end
-    end
-    local character = addon.GetCurrentCharacter();
-    for _, rule in next, character.Rules do
-        if autoSell.CheckRule(rule, itemInfo) then
-            return true;
+    for rule in rules.Each() do
+        if CanSell(rule) and autoSell.CheckRule(rule, itemInfo) then
+            return rule;
         end
     end
 end
 
 function autoSell.CheckRuleWithFeedback(rule, itemInfo)
-    if rule.IsDisabled or rule.IsInvalid or autoSellRule.IsEmpty(rule) then
+    if not CanSell(rule) or autoSellRule.IsEmpty(rule) or autoSellRule.IsInvalid(rule) then
         return nil; -- Do not add feedback about this
     end
 
     local doSell, feedback = true, {};
 
     -- If there are item types, either the type must match or when defined, also the sub type must match
-    if rule.QuickItemTypes then
+    if rule.ItemTypes then
         local subTypes = itemType.SubTypeList[itemInfo.ItemTypeId];
         local typeText = itemType.List[itemInfo.ItemTypeId] or UNKNOWN;
         local subTypeText = subTypes and subTypes[itemInfo.ItemSubTypeId] or UNKNOWN;
-        local _itemType = rule.QuickItemTypes[itemInfo.ItemTypeId];
-        if not _itemType then
-            doSell = false;
-            tinsert(feedback, {false, "Type is " .. typeText});
-        else
-            tinsert(feedback, {true, "Type is " .. typeText});
-
-            if type(_itemType) == "table" and not _itemType[itemInfo.ItemSubTypeId] then
-                doSell = false;
-                tinsert(feedback, {false, "Sub-type is " .. subTypeText});
-            else
-                tinsert(feedback, {true, "Sub-type is " .. subTypeText});
-            end
+        local isType, isSubType = autoSellRule.MatchItemType(rule, itemInfo.ItemTypeId, itemInfo.ItemSubTypeId);
+        doSell = isSubType;
+        tinsert(feedback, {isType, "Type is " .. typeText});
+        if isType then
+            tinsert(feedback, {isSubType, "Sub-type is " .. subTypeText});
         end
     end
 
     -- If there are conditions, all conditions must match
-    if rule.Conditions then
-        for _, condition in next, rule.Conditions do
-            local result, text = criteriaType.Func(condition, itemInfo);
-            if not result then
-                doSell = false;
-                tinsert(feedback, {false, text});
-            else
-                tinsert(feedback, {true, text});
-            end
-        end
+    for _, condition in ipairs(rule.Conditions or {}) do
+        local result, text = criteriaType.Func(condition, itemInfo);
+        doSell = doSell and result and true or false;
+        tinsert(feedback, {result and true or false, text});
     end
 
     return doSell, feedback;
@@ -96,17 +75,9 @@ end
 
 function autoSell.CheckRulesWithFeedback(itemInfo)
     local feedback, doSell = {}, false;
-    for _, rule in next, KrowiV_SavedData.Rules do
+    for rule in rules.Each() do
         local d, f = autoSell.CheckRuleWithFeedback(rule, itemInfo);
-        doSell = doSell or d;
-        if f ~= nil then
-            tinsert(feedback, {rule.Name, d, f});
-        end
-    end
-    local character = addon.GetCurrentCharacter();
-    for _, rule in next, character.Rules do
-        local d, f = autoSell.CheckRuleWithFeedback(rule, itemInfo);
-        doSell = doSell or d;
+        doSell = doSell or d or false;
         if f ~= nil then
             tinsert(feedback, {rule.Name, d, f});
         end
@@ -117,10 +88,10 @@ end
 -- As the auto sell list decides: the ignore list first, then the junk list, then the rules
 function autoSell.CheckItemWithFeedback(itemInfo)
     local itemId = C_Item.GetItemInfoInstant(itemInfo.Link);
-    if KrowiV_SavedData.IgnoredItems[itemId] then
+    if savedData.Get("IgnoredItems")[itemId] then
         return false, {{addon.L["Ignore List"], false, {}}};
     end
-    if KrowiV_SavedData.JunkItems[itemId] then
+    if savedData.Get("JunkItems")[itemId] then
         return true, {{addon.L["Junk List"], true, {}}};
     end
     return autoSell.CheckRulesWithFeedback(itemInfo);
