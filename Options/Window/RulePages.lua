@@ -239,7 +239,7 @@ local function PresetList()
     for _, preset in ipairs(rules.GetPresets()) do
         tinsert(rows, RuleRow("presets", preset))
     end
-    return {Header(L["Preset Rules"]), {Kind = "Table", Columns = presetColumns, Rows = rows}}
+    return {{Kind = "Table", Columns = presetColumns, Rows = rows}}
 end
 
 -- [[ Choices with many answers ]] --
@@ -285,7 +285,7 @@ local function AddChoices(elements, part, name, title, list, selected)
                 tinsert(rows, {Key = option.Id, Cells = cells})
             end
             tinsert(cells, {Option = option})
-            tinsert(cells, entry.Text)
+            tinsert(cells, {Text = entry.Text})
             rows[#rows].Name = (rows[#rows].Name and rows[#rows].Name .. ", " or "") .. entry.Text
         end
         local boxes = {}
@@ -313,6 +313,24 @@ local function RemoveButton(rule, list, part, label, description)
     end)
 end
 
+-- Another type or kind drops what was chosen for the last one. One click on an arrow beside the dropdown does that, so
+-- what is dropped is kept until the next reload and comes back with its type or kind
+local function SwitchTo(part, kind, field, fields, set)
+    local dropped = Once(part, "Dropped", function() return {} end)
+    if part[field] then
+        local kept = {}
+        for _, name in ipairs(fields) do
+            kept[name] = part[name]
+        end
+        dropped[part[field]] = kept
+    end
+    set(part, kind)
+    for name, value in next, dropped[kind] or {} do
+        part[name] = value
+    end
+    rules.Changed()
+end
+
 local function AddItemType(elements, rule, part)
     local kind = Once(part, "Kind", function()
         return NewOption{
@@ -322,8 +340,7 @@ local function AddItemType(elements, rule, part)
             Get = function() return part.Type end,
             Set = function(_, value)
                 if value ~= part.Type then
-                    autoSellRule.SetItemType(part, value)
-                    rules.Changed()
+                    SwitchTo(part, value, "Type", {"SubTypes"}, autoSellRule.SetItemType)
                 end
             end
         }
@@ -373,8 +390,7 @@ local function AddCondition(elements, rule, part)
             Get = function() return part.CriteriaType end,
             Set = function(_, value)
                 if value ~= part.CriteriaType then
-                    autoSellRule.SetCriteriaType(part, value)
-                    rules.Changed()
+                    SwitchTo(part, value, "CriteriaType", {"Operator", "Value", "Qualities", "InventoryTypes"}, autoSellRule.SetCriteriaType)
                 end
             end
         }
@@ -568,5 +584,5 @@ window.PresetElements = UnlessOnHold(function()
 end)
 
 window.PreviewElements = UnlessOnHold(function()
-    return {Header(L["Sell Preview"]), window.PreviewTable()}
+    return {window.PreviewTable()}
 end)

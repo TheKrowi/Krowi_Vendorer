@@ -179,7 +179,7 @@ local function Client(locale, saved, bag)
             if row.Kind == "TableRow" then
                 for i = 1, #row.Columns do
                     local cell = row.Cells[i]
-                    if type(cell) == "string" then parts[#parts + 1] = cell elseif cell and cell.Text then parts[#parts + 1] = cell.Text .. (cell.Tag and " [" .. cell.Tag .. "]" or "") .. (cell.Sub and " (" .. cell.Sub .. ")" or "") end
+                    if type(cell) == "string" then error("a text cell is a table, the window draws no plain text", 2) elseif cell and cell.Text then parts[#parts + 1] = cell.Text .. (cell.Tag and " [" .. cell.Tag .. "]" or "") .. (cell.Sub and " (" .. cell.Sub .. ")" or "") end
                 end
             end
         end
@@ -281,6 +281,10 @@ Check("another type drops the sub types", rule.ItemTypes[1].SubTypes, nil)
 c.Option("rules", "Only Some Sub Types"):Set(true)
 Check("and has its own", c.Sub("rules", "Sub Types").Members[1]:GetLabel(), "Sub2-0")
 c.Option("rules", "Item Type"):Set(4)
+Check("back at the first type its sub types are back", rule.ItemTypes[1].SubTypes[4] and rule.ItemTypes[1].SubTypes[1], true)
+c.Option("rules", "Item Type"):Set(2)
+Check("those of the second too", next(rule.ItemTypes[1].SubTypes), nil)
+c.Option("rules", "Item Type"):Set(4)
 c.Option("rules", "Add Condition"):Set()
 c.Option("rules", "Condition"):Set(1)
 c.Option("rules", "Comparison"):Set(1)
@@ -291,6 +295,9 @@ c.Option("rules", "Item Level"):Set("80")
 Check("below 80", Has(c, "rules", "Plate Helm") and not Has(c, "rules", "Cloth Robe"), true)
 c.Option("rules", "Condition"):Set(4)
 Check("another kind keeps nothing", tostring(rule.Conditions[1].Value) .. tostring(rule.Conditions[1].Operator), "nilnil")
+c.Option("rules", "Condition"):Set(1)
+Check("back at item level, its number is back", rule.Conditions[1].Operator .. " " .. rule.Conditions[1].Value, "1 80")
+c.Option("rules", "Condition"):Set(4)
 c.Option("rules", "Chest"):Set(true)
 Check("both chest slots at once", tostring(rule.Conditions[1].InventoryTypes[5]) .. tostring(rule.Conditions[1].InventoryTypes[20]), "truetrue")
 c.Option("rules", "Chest"):Set(false)

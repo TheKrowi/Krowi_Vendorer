@@ -60,7 +60,7 @@ local function NewTable(columns, empty, func)
                 -- What a line shows is in its key, or the page would keep the old one
                 Key = strjoin("|", info.Bag, info.Slot, info.Link, text or "", tag or ""),
                 Name = info.Name,
-                Cells = {{Text = info.Name, Icon = info.Icon, Color = info.Color, Tag = tag}, text}
+                Cells = {{Text = info.Name, Icon = info.Icon, Color = info.Color, Tag = tag}, text and {Text = text} or nil}
             })
         end
     end
