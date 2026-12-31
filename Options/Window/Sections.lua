@@ -48,7 +48,6 @@ local repairEnabled = Setting{
 }
 
 local repair = {
-    Header(L["Auto Repair"]),
     repairEnabled,
     Setting{
         Type = "toggle", Key = "autoRepair.useGuildFunds", Parent = repairEnabled.Option,
@@ -70,7 +69,6 @@ addon.Settings.OnChange("minimap.showIcon", function()
 end)
 
 local minimap = {
-    Header(L["Minimap Icon"]),
     Setting{
         Type = "toggle", Key = "minimap.showIcon",
         Label = L["Show Minimap Icon"], Description = L["Show Minimap Icon Desc"]
