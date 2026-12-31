@@ -30,12 +30,21 @@ local savedData = addon.SavedVariables.New({
 })
 addon.SavedVariables.SavedData = savedData
 
+-- The options window's: runs after a change of the two lists
+savedData.OnItemListChanged = nil
+local function ItemListChanged()
+    if savedData.OnItemListChanged then
+        savedData.OnItemListChanged()
+    end
+end
+
 -- An item is on one of the two lists at most
 savedData.Write("SetIgnored", function() return { { "IgnoredItems" }, { "JunkItems" } } end, function(itemId, isIgnored)
     savedData.Table("IgnoredItems")[itemId] = isIgnored or nil
     if isIgnored then
         savedData.Table("JunkItems")[itemId] = nil
     end
+    ItemListChanged()
 end)
 
 savedData.Write("SetJunk", function() return { { "IgnoredItems" }, { "JunkItems" } } end, function(itemId, isJunk)
@@ -43,4 +52,5 @@ savedData.Write("SetJunk", function() return { { "IgnoredItems" }, { "JunkItems"
     if isJunk then
         savedData.Table("IgnoredItems")[itemId] = nil
     end
+    ItemListChanged()
 end)

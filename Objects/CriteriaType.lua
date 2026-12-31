@@ -23,7 +23,7 @@ local function GetCriteriaTypeText(_criteriaType)
             [criteriaType.Enum.ItemLevel] = addon.L["Item Level"],
             [criteriaType.Enum.Soulbound] = addon.L["Soulbound"],
             [criteriaType.Enum.Quality] = addon.L["Quality"],
-            [criteriaType.Enum.InventoryType] = addon.L["Inventory Type"],
+            [criteriaType.Enum.InventoryType] = addon.L["Item Slot"],
         };
     end
     return criteriaTypeList[_criteriaType];

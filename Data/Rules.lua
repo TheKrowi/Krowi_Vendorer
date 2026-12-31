@@ -126,9 +126,7 @@ end
 -- The logged-in character's own switch: true, false, or nil when it follows the account
 function rules.GetCharacterSwitch(rule)
     local character = savedData.Get("CharacterList")[UnitGUID("player")]
-    if character then
-        return character.RuleSwitches[rule.Id]
-    end
+    return character and character.RuleSwitches[rule.Id]
 end
 
 -- A character's record is there only while it has a switch

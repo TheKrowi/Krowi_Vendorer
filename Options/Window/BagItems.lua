@@ -1,0 +1,91 @@
+-- [[ Namespaces ]] --
+local _, addon = ...
+local window = addon.Options.Window
+local autoSell = addon.Data.AutoSell
+local savedData = addon.SavedVariables.SavedData
+local L = addon.L
+
+-- The items in the bags as the rule pages and Sell Preview list them, read once per change of the bags: the window asks
+-- for its rows on every change and on every letter typed in its search.
+local items -- nil: to be read again
+
+local function Read()
+    items = {}
+    for bag = Enum.BagIndex.Backpack, Enum.BagIndex.ReagentBag do
+        for slot = 1, C_Container.GetContainerNumSlots(bag) do
+            local item = Item:CreateFromBagAndSlot(bag, slot)
+            if not item:IsItemEmpty() then
+                if item:IsItemDataCached() then
+                    local info = addon.GetItemInfo(bag, slot, item)
+                    info.Id, info.Name, info.Icon = item:GetItemID(), item:GetItemName(), item:GetItemIcon()
+                    local color = item:GetItemQualityColor()
+                    info.Color = color and {color.r, color.g, color.b}
+                    info.IsSellable = select(11, C_Item.GetItemInfo(info.Id)) ~= 0
+                    tinsert(items, info)
+                else
+                    item:ContinueOnItemLoad(function()
+                        items = nil
+                        window.RequestRefresh()
+                    end)
+                end
+            end
+        end
+    end
+end
+
+local frame = CreateFrame("Frame")
+frame:RegisterEvent("BAG_UPDATE_DELAYED")
+frame:SetScript("OnEvent", function()
+    items = nil
+    window.RequestRefresh()
+end)
+
+-- A table of the items func gives a row for: func(info) returns whether, the second column's text and a tag behind the
+-- name. empty: the line shown when there are none
+local function NewTable(columns, empty, func)
+    if not items then
+        Read()
+    end
+    local rows = {}
+    for _, info in ipairs(items or {}) do -- An item that loaded at once cleared it
+        local isIn, text, tag = func(info)
+        if isIn then
+            tinsert(rows, {
+                -- What a line shows is in its key, or the page would keep the old one
+                Key = strjoin("|", info.Bag, info.Slot, info.Link, text or "", tag or ""),
+                Name = info.Name,
+                Cells = {{Text = info.Name, Icon = info.Icon, Color = info.Color, Tag = tag}, text}
+            })
+        end
+    end
+    if #rows == 0 then
+        return {Kind = "Note", Text = empty}
+    end
+    return {Kind = "Table", Columns = columns, Rows = rows}
+end
+
+local matchColumns = {{Title = L["Item"], Width = 590}}
+
+-- What the rule matches, whether it is on or off
+function window.MatchTable(rule)
+    return NewTable(matchColumns, L["No Matches in Bags"], function(info)
+        return autoSell.CheckRule(rule, info), nil, savedData.Get("IgnoredItems")[info.Id] and L["Ignored"] or nil
+    end)
+end
+
+local previewColumns = {{Title = L["Item"], Width = 330}, {Title = L["Sold By"], Width = 260}}
+
+-- What the auto sell list would hold now, and what says so
+function window.PreviewTable()
+    return NewTable(previewColumns, L["Nothing to Sell"], function(info)
+        if savedData.Get("IgnoredItems")[info.Id] then
+            return false
+        end
+        local tag = not info.IsSellable and L["No Vendor Price"] or nil
+        if savedData.Get("JunkItems")[info.Id] then
+            return true, L["Junk List"], tag
+        end
+        local rule = autoSell.CheckRules(info)
+        return rule ~= nil, rule and rule.Name, tag
+    end)
+end
