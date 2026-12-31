@@ -1,6 +1,19 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 0.34
+### Added
+- An options window of its own, shared with the other Krowi addons, with a search over all settings; the page in the game's Settings has a button that opens it
+- Preset Rules has a page of its own: turn a preset on or off, see exactly what it sells, or copy it to your own rules to change it
+- Sell Preview shows what in your bags would be sold right now, and which rule or list says so
+- The page of a rule shows which items in your bags it matches
+
+### Changed
+- Account Rules and Character Rules are one list: a rule is on or off for your whole account, and each character can have its own choice. Your rules, lists and settings are brought over once, and sell the same items as before
+- A rule that is empty or unfinished is shown in red in the list, with what is missing on its page
+- Profiles are gone; the settings are the same for all your characters
+- Krowi_Util library updated to 2.10
+
 ## 0.33 - 2026-12-31
 ### Fixed
 - Deselecting a sub type in an auto sell rule now stops the rule from selling it

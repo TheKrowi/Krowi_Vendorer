@@ -22,7 +22,9 @@ Brief: [brief.md](brief.md). Status: building
 - Krowi_Util's `SavedData/` has never run in the game: it does here first, before its release.
 
 ## Proof
-- `git archive 38e5de7 Objects Data Options Globals.lua Krowi_Vendorer.lua` into a folder, then `lua51\lua.exe docs\work\2026-12-31-rules-options\test-conversion.lua <folder>`: all pass (Done when 1 to 9).
+- `git archive 38e5de7 Objects Data Options Globals.lua Krowi_Vendorer.lua` into a folder, then `lua51\lua.exe docs\work\2026-12-31-rules-options\test-conversion.lua <folder>`: 848 of 848 pass (Done when 1 to 9).
+- `lua51\lua.exe docs\work\2026-12-31-rules-options\test-window.lua`: 1156 of 1156 pass.
+- The conversion on a copy of Krowi's own saved file: 4 rules, 49 ignored and 265 junk items and the settings carried over; 57,000 item checks over 38 characters, none different from 0.33.
 
 ## Follow-ups
 None yet. After the beta: the four new conditions Krowi wants (item name, vendor price, transmog known, item level against worn), as a work item of its own.
