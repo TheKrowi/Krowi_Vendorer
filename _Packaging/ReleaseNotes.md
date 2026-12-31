@@ -65,3 +65,15 @@
 - The Ignore List and Junk List tabs no longer show the filter menu, search box and empty boxes of Krowi's Extended Vendor UI
 - The search box of the auto sell list no longer covers the help text above it
 - Hovering an item in your bags shows again whether it is junk, now in a small box next to the tooltip; Tooltip in the Auto Sell settings sets how much it shows, or turns it off
+
+### Fixed (0.33)
+- Deselecting a sub type in an auto sell rule now stops the rule from selling it
+- A rule that lists the same item type twice no longer gives an error at every login, and sells what either of the two selects
+- A rule without item types but with conditions applies to all item types again after you delete its last item type, as its page says
+- Unusable Equipment stays off when you turn it off; Account Rules and Character Rules each have their own switch for it
+- Auto sell rules for items below or at an item level no longer sell your gear in Timewalking and Party Sync, where item levels are scaled down
+- Ignoring an item in the auto sell list also takes the other stacks of it off the list, so Sell All Items no longer sells them
+
+### Changed (0.33)
+- A rule without item types and conditions sells nothing, and its page says so; before, a rule you just added put everything in your bags on the auto sell list
+- Krowi_Util library updated to 2.9

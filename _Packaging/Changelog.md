@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 0.33
+## 0.33 - 2026-12-31
 ### Fixed
 - Deselecting a sub type in an auto sell rule now stops the rule from selling it
 - A rule that lists the same item type twice no longer gives an error at every login, and sells what either of the two selects
@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - A rule without item types and conditions sells nothing, and its page says so; before, a rule you just added put everything in your bags on the auto sell list
+- Krowi_Util library updated to 2.9
 
 ## 0.32 - 2026-12-26
 ### Fixed
