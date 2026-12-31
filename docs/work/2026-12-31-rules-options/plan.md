@@ -32,3 +32,7 @@ None yet. After the beta: the four new conditions Krowi wants (item name, vendor
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Taint review: no new taint, no secret values. An item that loads at once emptied the bag list in the middle of its reading | `Options/Window/BagItems.lua` | A load callback can run inside the call that asks for it: let it set a flag, never change what the caller is filling |
+| Taint review: an item that cannot load was asked for without end | `Options/Window/BagItems.lua` | An item's load callback also runs on failure: read its second argument |
+| Taint review: a rule change read the bags for a list the vendor had closed | `Options/Window/Window.lua` | `IsShown` stays true under a hidden parent, `IsVisible` does not |
+| Taint review: the About links open a `StaticPopup`, as in 0.33 | not here | Belongs in Krowi_PopupDialog |

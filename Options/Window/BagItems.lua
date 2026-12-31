@@ -7,10 +7,19 @@ local L = addon.L
 
 -- The items in the bags as the rule pages and Sell Preview list them, read once per change of the bags: the window asks
 -- for its rows on every change and on every letter typed in its search.
-local items -- nil: to be read again
+local items
+local isStale = true -- to be read again
+
+-- The game may call back at once, in the middle of the reading, and also for an item it cannot load
+local function OnItemLoaded(_, success)
+    if success then
+        isStale = true
+        window.RequestRefresh()
+    end
+end
 
 local function Read()
-    items = {}
+    items, isStale = {}, false
     for bag = Enum.BagIndex.Backpack, Enum.BagIndex.ReagentBag do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
             local item = Item:CreateFromBagAndSlot(bag, slot)
@@ -23,10 +32,7 @@ local function Read()
                     info.IsSellable = select(11, C_Item.GetItemInfo(info.Id)) ~= 0
                     tinsert(items, info)
                 else
-                    item:ContinueOnItemLoad(function()
-                        items = nil
-                        window.RequestRefresh()
-                    end)
+                    item:ContinueOnItemLoad(OnItemLoaded)
                 end
             end
         end
@@ -36,18 +42,18 @@ end
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("BAG_UPDATE_DELAYED")
 frame:SetScript("OnEvent", function()
-    items = nil
+    isStale = true
     window.RequestRefresh()
 end)
 
 -- A table of the items func gives a row for: func(info) returns whether, the second column's text and a tag behind the
 -- name. empty: the line shown when there are none
 local function NewTable(columns, empty, func)
-    if not items then
+    if isStale then
         Read()
     end
     local rows = {}
-    for _, info in ipairs(items or {}) do -- An item that loaded at once cleared it
+    for _, info in ipairs(items) do
         local isIn, text, tag = func(info)
         if isIn then
             tinsert(rows, {

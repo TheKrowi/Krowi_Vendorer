@@ -91,7 +91,7 @@ local function Client(locale, saved, bag)
     e.Item = { CreateFromBagAndSlot = function(_, _, slot)
         local item = e.Bag[slot]
         return { IsItemEmpty = function() return not item end, IsItemDataCached = function() return not item.Loading end,
-            ContinueOnItemLoad = function(_, f) item.Loaded = f end,
+            ContinueOnItemLoad = function(_, f) item.Asked = (item.Asked or 0) + 1 item.Loaded = f if item.AtOnce then item.Loading = nil f(item.Id, true) end end,
             GetItemLink = function() return "link" .. item.Id end, GetItemID = function() return item.Id end, GetItemName = function() return item.Name end,
             GetItemIcon = function() return 1 end, GetItemQuality = function() return item.Quality end, GetInventoryType = function() return item.Slot end,
             GetItemQualityColor = function() return { r = 1, g = 1, b = 1 } end }
@@ -102,7 +102,7 @@ local function Client(locale, saved, bag)
     e.UISpecialFrames, e.SlashCmdList, e.StaticPopupDialogs = {}, {}, {}
     e.Settings = { RegisterCanvasLayoutCategory = function(_, name) e.Category = name return {} end, RegisterAddOnCategory = Nothing }
     e.UIParent, e.GameTooltip, e.hooksecurefunc = Stub(), Stub(), Nothing
-    e.KrowiV_AutoSellListFrame = { Update = function() e.List = e.List + 1 end }
+    e.KrowiV_AutoSellListFrame = { IsVisible = function() return true end, Update = function() e.List = e.List + 1 end }
     e.securecallfunction = function(f, ...) return f(...) end
     local anyColor = setmetatable({}, { __index = function() return { r = 1, g = 1, b = 1, colorStr = "ffffffff", hex = "|cffffffff", GenerateHexColor = function() return "ffffffff" end } end })
     e.QuestDifficultyColors, e.ITEM_QUALITY_COLORS, e.RAID_CLASS_COLORS, e.QuestDifficultyHighlightColors = anyColor, anyColor, anyColor, anyColor
@@ -356,9 +356,16 @@ Check("but marked at the rule", Has(c, "presets", "Plate Helm [Ignored]"), true)
 c.Bag[#c.Bag + 1] = { Id = 9, Name = "Plate Boots", Type = 4, SubType = 4, Quality = 2, Level = 50, Slot = 1, Bound = true, Price = 5, Loading = true }
 c.Events.BAG_UPDATE_DELAYED.OnOnEvent()
 Check("an item still loading waits", Has(c, "preview", "Boots"), false)
+c.Bag[#c.Bag].Loaded(9, false)
+Check("one that cannot load is not asked for again", tostring(Has(c, "preview", "Boots")) .. c.Bag[#c.Bag].Asked, "false1")
 c.Bag[#c.Bag].Loading = nil
-c.Bag[#c.Bag].Loaded()
+c.Bag[#c.Bag].Loaded(9, true)
 Check("and comes", Has(c, "preview", "Plate Boots"), true)
+table.insert(c.Bag, 1, { Id = 10, Name = "Plate Belt", Type = 4, SubType = 4, Quality = 2, Level = 50, Slot = 1, Bound = true, Price = 5, Loading = true, AtOnce = true })
+c.Events.BAG_UPDATE_DELAYED.OnOnEvent()
+Check("one that loads at once keeps the others", Has(c, "preview", "Plate Boots"), true)
+Check("and is there at the next look", Has(c, "preview", "Plate Belt"), true)
+table.remove(c.Bag, 1)
 c.Bag[#c.Bag] = nil
 
 -- [[ The other settings ]] --

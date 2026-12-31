@@ -151,7 +151,9 @@ addon.Data.Rules.OnChange(function()
         listPending = true
         C_Timer.After(0, function()
             listPending = nil
-            KrowiV_AutoSellListFrame:Update() -- Only when it shows
+            if KrowiV_AutoSellListFrame:IsVisible() then -- It reads the bags itself when it is shown
+                KrowiV_AutoSellListFrame:Update()
+            end
         end)
     end
 end)
