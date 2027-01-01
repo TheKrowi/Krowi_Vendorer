@@ -81,17 +81,28 @@ end
 
 local previewColumns = {{Title = L["Item"], Width = 330}, {Title = L["Sold By"], Width = 260}}
 
--- What the auto sell list would hold now, and what says so
-function window.PreviewTable()
-    return NewTable(previewColumns, L["Nothing to Sell"], function(info)
-        if savedData.Get("IgnoredItems")[info.Id] then
+-- What the auto sell list would hold now, and what says so; isSellable: with a vendor price, or without one
+local function PreviewTable(isSellable, empty)
+    return NewTable(previewColumns, empty, function(info)
+        if info.IsSellable ~= isSellable or savedData.Get("IgnoredItems")[info.Id] then
             return false
         end
-        local tag = not info.IsSellable and L["No Vendor Price"] or nil
         if savedData.Get("JunkItems")[info.Id] then
-            return true, L["Junk List"], tag
+            return true, L["Junk List"]
         end
         local rule = autoSell.CheckRules(info)
-        return rule ~= nil, rule and rule.Name, tag
+        return rule ~= nil, rule and rule.Name
     end)
+end
+
+-- What a vendor does not buy is in the auto sell list too, which offers to destroy it, so it is listed apart
+function window.PreviewTables()
+    local elements = {PreviewTable(true, L["Nothing to Sell"])}
+    local unsellable = PreviewTable(false, "")
+    if unsellable.Kind == "Table" then
+        tinsert(elements, {Kind = "Header", Text = L["No Vendor Price"]})
+        tinsert(elements, {Kind = "Note", Text = L["No Vendor Price Note"]})
+        tinsert(elements, unsellable)
+    end
+    return elements
 end

@@ -161,6 +161,7 @@ local function Client(locale, saved, bag)
         local options = {}
         for _, row in ipairs(e.Rows(section)) do
             if row.Option then options[#options + 1] = row.Option end
+            if row.Remove then options[#options + 1] = row.Remove end
             if row.Kind == "TableRow" then
                 for i = 1, #row.Columns do local cell = row.Cells[i] if type(cell) == "table" and cell.Option then options[#options + 1] = cell.Option end end
             end
@@ -273,6 +274,7 @@ Check("the whole type", Has(c, "rules", "Plate Helm") and Has(c, "rules", "Cloth
 c.Option("rules", "Only Some Sub Types"):Set(true)
 Check("no sub type: a problem, nothing matches", Has(c, "rules", "At least one item sub type") and Has(c, "rules", "Nothing in your bags matches"), true)
 c.Option("rules", "Sub4-4"):Set(true)
+Check("in words", Has(c, "rules", "Sells any Armor (Sub4-4).|r"), true)
 Check("one sub type", Has(c, "rules", "Plate Helm") and not Has(c, "rules", "Cloth Robe"), true)
 for _, member in ipairs(c.Sub("rules", "Sub Types").Members) do member:Set(true) end
 Check("All", Has(c, "rules", "Cloth Robe"), true)
@@ -292,6 +294,7 @@ Check("no number: a problem", Has(c, "rules", "No item level value"), true)
 c.Option("rules", "Item Level"):Set("abc")
 Check("text is no item level", rule.Conditions[1].Value, nil)
 c.Option("rules", "Item Level"):Set("80")
+Check("with a condition", Has(c, "rules", "Sells any Armor ") and Has(c, "rules", " or Sub4-6) that is below item level 80.|r"), true)
 Check("below 80", Has(c, "rules", "Plate Helm") and not Has(c, "rules", "Cloth Robe"), true)
 c.Option("rules", "Condition"):Set(4)
 Check("another kind keeps nothing", tostring(rule.Conditions[1].Value) .. tostring(rule.Conditions[1].Operator), "nilnil")
@@ -355,7 +358,8 @@ Check("the preview", Has(c, "preview", "Plate Helm\nUnusable Equipment") and not
 c.Read = 0
 c.Addon.SavedVariables.SavedData.SetJunk(4, true)
 c.Flush()
-Check("the junk list, no price, followed", tostring(Has(c, "preview", "Keepsake [No vendor price]\nJunk List")) .. c.Read, "true1")
+Check("the junk list, no price, followed", tostring(Has(c, "preview", "Keepsake\nJunk List")) .. c.Read, "true1")
+Check("no price stands apart, below", c.Text("preview"):find("Plate Helm.*No Vendor Price.*Keepsake") ~= nil, true)
 c.Addon.SavedVariables.SavedData.SetIgnored(2, true)
 Check("an ignored item is not in it", Has(c, "preview", "Plate Helm"), false)
 c.Addon.Options.Window.OpenRule("presets", rules.Get("UnusableEquipment"))

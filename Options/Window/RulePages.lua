@@ -44,6 +44,10 @@ local function Note(text)
     return {Kind = "Note", Text = text}
 end
 
+local function White(text)
+    return "|cffffffff" .. text .. "|r"
+end
+
 local function Problem(text)
     return Note(text:SetColorLightRed())
 end
@@ -300,11 +304,12 @@ local function AddChoices(elements, part, name, title, list, selected)
 end
 
 -- [[ The parts of a rule of the player's own ]] --
+-- Each in a block of its own, with a red cross that takes it out of the rule
 local function RemoveButton(rule, list, part, label, description)
     return Once(part, "Remove", function()
         return NewOption{
             Type = "execute", Id = PartId(part) .. ".Remove",
-            Label = label, Description = description, ButtonText = REMOVE,
+            Label = label, Description = description,
             Set = function()
                 autoSellRule.RemovePart(rule, list, part)
                 rules.Changed()
@@ -331,7 +336,8 @@ local function SwitchTo(part, kind, field, fields, set)
     rules.Changed()
 end
 
-local function AddItemType(elements, rule, part)
+local function ItemTypeBlock(rule, part)
+    local elements = {}
     local kind = Once(part, "Kind", function()
         return NewOption{
             Type = "select", Id = PartId(part) .. ".Type",
@@ -370,7 +376,7 @@ local function AddItemType(elements, rule, part)
     if problem then
         tinsert(elements, Problem(problem))
     end
-    tinsert(elements, {Kind = "Option", Option = RemoveButton(rule, "ItemTypes", part, L["Remove Item Type"], L["Remove Item Type Desc"])})
+    return {Kind = "Block", Elements = elements, Remove = RemoveButton(rule, "ItemTypes", part, L["Remove Item Type"], L["Remove Item Type Desc"])}
 end
 
 local comparisons = {
@@ -381,7 +387,8 @@ local comparisons = {
     {equalityOperator.GreaterThan, L["Above"]}
 }
 
-local function AddCondition(elements, rule, part)
+local function ConditionBlock(rule, part)
+    local elements = {}
     local kind = Once(part, "Kind", function()
         return NewOption{
             Type = "select", Id = PartId(part) .. ".Kind",
@@ -432,9 +439,67 @@ local function AddCondition(elements, rule, part)
     if problem then
         tinsert(elements, Problem(problem))
     end
-    tinsert(elements, {Kind = "Option", Option = RemoveButton(rule, "Conditions", part, L["Remove Condition"], L["Remove Condition Desc"])})
+    return {Kind = "Block", Elements = elements, Remove = RemoveButton(rule, "Conditions", part, L["Remove Condition"], L["Remove Condition Desc"])}
 end
 
+-- [[ A rule in words ]] --
+-- "Cloth, Leather", or "any except Back" when that is much shorter. lastWord: the text that joins the last two
+local function ListText(names, lastWord)
+    if #names < 2 or not lastWord then
+        return table.concat(names, ", ")
+    end
+    return lastWord:K_ReplaceVars{list = table.concat(names, ", ", 1, #names - 1), last = names[#names]}
+end
+
+local function ChosenText(chosen, list, lastWord)
+    local names, others, seen = {}, {}, {}
+    for _, choice in ipairs(Choices(list)) do
+        if not seen[choice[2]] then
+            seen[choice[2]] = true
+            tinsert(chosen[choice[1]] and names or others, choice[2])
+        end
+    end
+    if #others > 0 and #others <= 3 and #names > 6 then
+        return L["Any Except"]:K_ReplaceVars{list = ListText(others, lastWord)}
+    end
+    return ListText(names, lastWord)
+end
+
+local levelTexts = {
+    [equalityOperator.LessThan] = L["Is Below Level"],
+    [equalityOperator.LessThanOrEqualTo] = L["Is At Most Level"],
+    [equalityOperator.EqualTo] = L["Is Level"],
+    [equalityOperator.GreaterThanOrEqualTo] = L["Is At Least Level"],
+    [equalityOperator.GreaterThan] = L["Is Above Level"]
+}
+
+-- "Sells any Armor (Plate or Shields) or Weapon that is soulbound and is item level 300 or lower." Of a finished rule only
+local function Summary(rule)
+    local types, conditions = {}, {}
+    for _, part in ipairs(rule.ItemTypes or {}) do
+        local text = itemType.List[part.Type] or UNKNOWN
+        if part.SubTypes then
+            text = text .. " (" .. ChosenText(part.SubTypes, itemType.SubTypeList[part.Type] or {}, L["Or List"]) .. ")"
+        end
+        tinsert(types, text)
+    end
+    for _, part in ipairs(rule.Conditions or {}) do
+        if part.CriteriaType == criteriaType.Enum.ItemLevel then
+            tinsert(conditions, levelTexts[part.Operator]:K_ReplaceVars{level = part.Value})
+        elseif part.CriteriaType == criteriaType.Enum.Soulbound then
+            tinsert(conditions, L["Is Soulbound"])
+        elseif part.CriteriaType == criteriaType.Enum.Quality then
+            tinsert(conditions, L["Is of Quality"]:K_ReplaceVars{list = ChosenText(part.Qualities, itemQuality.List, L["Or List"])})
+        elseif part.CriteriaType == criteriaType.Enum.InventoryType then
+            tinsert(conditions, L["Has Slot"]:K_ReplaceVars{list = ChosenText(part.InventoryTypes, inventoryType.List, L["Or List"])})
+        end
+    end
+    local items = #types > 0 and ListText(types, L["Or List"]) or L["Summary Item"]
+    if #conditions == 0 then
+        return L["Summary"]:K_ReplaceVars{items = items}
+    end
+    return L["Summary With Conditions"]:K_ReplaceVars{items = items, conditions = ListText(conditions, L["And List"])}
+end
 -- [[ The page of a rule of the player's own ]] --
 local function AddSwitches(elements, rule)
     tinsert(elements, {Kind = "Option", Option = AccountSwitch(rule)})
@@ -462,9 +527,7 @@ end
 local function RulePage(rule)
     local elements = {BackLink("rules"), Header(rule.Name)}
     local _, problem = GetProblem(rule)
-    if problem then
-        tinsert(elements, Problem(problem))
-    end
+    tinsert(elements, problem and Problem(problem) or Note(White(Summary(rule))))
     tinsert(elements, {Kind = "Option", Option = Once(rule, "Name", function()
         return NewOption{
             Type = "input", Id = rule.Id .. ".Name",
@@ -484,14 +547,14 @@ local function RulePage(rule)
     tinsert(elements, Header(L["Item Types"]))
     tinsert(elements, Note(rule.ItemTypes and L["Item Types Note"] or L["No Item Types Note"]))
     for _, part in ipairs(rule.ItemTypes or {}) do
-        AddItemType(elements, rule, part)
+        tinsert(elements, ItemTypeBlock(rule, part))
     end
     tinsert(elements, AddButton(rule, "AddItemType", L["Add Item Type"], L["Add Item Type Desc"], autoSellRule.AddItemType))
 
     tinsert(elements, Header(L["Conditions"]))
     tinsert(elements, Note(rule.Conditions and L["Conditions Note"] or L["No Conditions Note"]))
     for _, part in ipairs(rule.Conditions or {}) do
-        AddCondition(elements, rule, part)
+        tinsert(elements, ConditionBlock(rule, part))
     end
     tinsert(elements, AddButton(rule, "AddCondition", L["Add Condition"], L["Add Condition Desc"], autoSellRule.AddCondition))
 
@@ -502,20 +565,6 @@ local function RulePage(rule)
 end
 
 -- [[ The page of a preset, in words ]] --
--- "Cloth, Leather", or "any except Back" when that is much shorter
-local function ChosenText(chosen, list)
-    local names, others, seen = {}, {}, {}
-    for _, choice in ipairs(Choices(list)) do
-        if not seen[choice[2]] then
-            seen[choice[2]] = true
-            tinsert(chosen[choice[1]] and names or others, choice[2])
-        end
-    end
-    if #others > 0 and #others <= 3 and #names > 6 then
-        return L["Any Except"]:K_ReplaceVars{list = table.concat(others, ", ")}
-    end
-    return table.concat(names, ", ")
-end
 
 local function ItemTypeText(part)
     local text = itemType.List[part.Type] or UNKNOWN
@@ -583,6 +632,4 @@ window.PresetElements = UnlessOnHold(function()
     return opened.presets and PresetPage(opened.presets) or PresetList()
 end)
 
-window.PreviewElements = UnlessOnHold(function()
-    return {window.PreviewTable()}
-end)
+window.PreviewElements = UnlessOnHold(window.PreviewTables)
