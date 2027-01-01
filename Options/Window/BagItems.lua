@@ -79,11 +79,13 @@ function window.MatchTable(rule)
     end)
 end
 
-local previewColumns = {{Title = L["Item"], Width = 330}, {Title = L["Sold By"], Width = 260}}
+local function PreviewColumns(source)
+    return {{Title = L["Item"], Width = 330}, {Title = source, Width = 260}}
+end
 
 -- What the auto sell list would hold now, and what says so; isSellable: with a vendor price, or without one
-local function PreviewTable(isSellable, empty)
-    return NewTable(previewColumns, empty, function(info)
+local function PreviewTable(isSellable, source, empty)
+    return NewTable(PreviewColumns(source), empty, function(info)
         if info.IsSellable ~= isSellable or savedData.Get("IgnoredItems")[info.Id] then
             return false
         end
@@ -97,8 +99,8 @@ end
 
 -- What a vendor does not buy is in the auto sell list too, which offers to destroy it, so it is listed apart
 function window.PreviewTables()
-    local elements = {PreviewTable(true, L["Nothing to Sell"])}
-    local unsellable = PreviewTable(false, "")
+    local elements = {PreviewTable(true, L["Sold By"], L["Nothing to Sell"])}
+    local unsellable = PreviewTable(false, L["Listed By"], "")
     if unsellable.Kind == "Table" then
         tinsert(elements, {Kind = "Header", Text = L["No Vendor Price"]})
         tinsert(elements, {Kind = "Note", Text = L["No Vendor Price Note"]})

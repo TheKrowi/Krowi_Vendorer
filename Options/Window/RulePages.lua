@@ -453,7 +453,7 @@ end
 
 local function ChosenText(chosen, list, lastWord)
     local names, others, seen = {}, {}, {}
-    for _, choice in ipairs(Choices(list)) do
+    for _, choice in ipairs(Choices(list, list == itemQuality.List)) do
         if not seen[choice[2]] then
             seen[choice[2]] = true
             tinsert(chosen[choice[1]] and names or others, choice[2])
