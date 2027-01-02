@@ -1,6 +1,7 @@
 -- [[ Namespaces ]] --
 local _, addon = ...;
 local autoSell = addon.Data.AutoSell;
+local savedData = addon.SavedVariables.SavedData;
 local frame;
 
 KrowiV_AutoSellListFrameMixin = {};
@@ -105,7 +106,7 @@ end
 function TriggerSellRound()
     if vendorClosed or #itemsToSell == 0 or itemsSoldCount + itemsOfferedCount >= maxItemsToSell then
         sellingLoopInProgress = false;
-        if addon.Options.db.profile.AutoSell.PrintChatMessage then
+        if addon.Settings.Get("autoSell.printMessages") then
             print(addon.L["x of y items sold"]:K_ReplaceVars{
                 x = itemsSoldCount,
                 y = maxItemsToSell
@@ -168,18 +169,18 @@ function EvaluateSellRound(event)
                 frame:RemoveListItem(item);
                 itemsSoldCount = itemsSoldCount + 1;
                 itemRetryCounts[id] = nil;
-                if addon.Options.db.profile.AutoSell.PrintChatMessage then
+                if addon.Settings.Get("autoSell.printMessages") then
                     print(addon.L["Sold item"]:K_ReplaceVars(item.Link))
                 end
             elseif not item.IsSellable then
-                if addon.Options.db.profile.AutoSell.PrintChatMessage then
+                if addon.Settings.Get("autoSell.printMessages") then
                     print("Skipping unsellable item: " .. item.Link);
                 end
             elseif itemRetryCounts[id] >= 10 then
                 if itemsOffered[item] then
                     itemsOfferedCount = itemsOfferedCount + 1;
                 end
-                if addon.Options.db.profile.AutoSell.PrintChatMessage then
+                if addon.Settings.Get("autoSell.printMessages") then
                     print("Skipping permanently after 10 failed attempts: " .. item.Link);
                 end
             else
@@ -217,12 +218,12 @@ end
 
 local function ProcessItem(bag, slot, item)
     local itemId = item:GetItemID();
-    if KrowiV_SavedData.IgnoredItems[itemId] then
+    if savedData.Get("IgnoredItems")[itemId] then
         return;
     end
 
     local link = item:GetItemLink();
-    if KrowiV_SavedData.JunkItems[itemId] then
+    if savedData.Get("JunkItems")[itemId] then
         local icon = item:GetItemIcon();
         local color = item:GetItemQualityColor();
         local name = item:GetItemName();
@@ -243,6 +244,9 @@ local function ProcessItem(bag, slot, item)
 end
 
 local function PopulateListFrame()
+    if autoSell.IsOnHold() then
+        return;
+    end
     for bag = Enum.BagIndex.Backpack, Enum.BagIndex.ReagentBag do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
             local item = Item:CreateFromBagAndSlot(bag, slot);
@@ -257,7 +261,7 @@ end
 
 local function ItemOnClick(self, button)
     if button == "LeftButton" then -- Sell item
-        if not MerchantFrame:IsShown() then -- The list also shows next to the settings
+        if not MerchantFrame:IsShown() then
             return;
         end
         local info = C_Container.GetContainerItemInfo(self.ElementData.Bag, self.ElementData.Slot);
@@ -270,8 +274,7 @@ local function ItemOnClick(self, button)
             frame:RemoveListItem(self.ElementData);
         end
     elseif button == "RightButton" then -- Ignore item
-        KrowiV_SavedData.IgnoredItems[(C_Item.GetItemInfoInstant(self.ElementData.Link))] = true;
-        KrowiV_SavedData.JunkItems[(C_Item.GetItemInfoInstant(self.ElementData.Link))] = nil;
+        savedData.SetIgnored((C_Item.GetItemInfoInstant(self.ElementData.Link)), true);
         frame:RemoveSameListItems(self.ElementData);
         KrowiV_EmbeddedIgnoreListFrame:Update();
         KrowiV_EmbeddedJunkListFrame:Update();
@@ -287,14 +290,6 @@ function KrowiV_AutoSellListFrameMixin:ShowWithMerchantFrame()
     self.Button2:Show();
     self:RegisterListItemsForClicks("LeftButtonUp", "RightButtonUp");
     self:SetListItemsOnClick(ItemOnClick);
-    self:Show();
-end
-
-function KrowiV_AutoSellListFrameMixin:ShowWithSettingsPanel()
-    self:ClearAllPoints();
-    self:SetParent(SettingsPanel);
-    self:SetPoint("TOPLEFT", SettingsPanel, "TOPRIGHT", 10, 0);
-    self:SetPoint("BOTTOM");
     self:Show();
 end
 

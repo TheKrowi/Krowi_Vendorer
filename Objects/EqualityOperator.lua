@@ -12,12 +12,13 @@ equalityOperator.List = {
     ">"
 };
 
-equalityOperator.Enum = addon.Util.Enum2{
-    "LessThan",
-    "LessThanOrEqualTo",
-    "EqualTo",
-    "GreaterThanOrEqualTo",
-    "GreaterThan"
+-- Saved in the rules: a new one takes the next number, none changes or comes back
+equalityOperator.Enum = {
+    LessThan = 1,
+    LessThanOrEqualTo = 2,
+    EqualTo = 3,
+    GreaterThanOrEqualTo = 4,
+    GreaterThan = 5
 };
 
 equalityOperator.Func = {

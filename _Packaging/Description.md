@@ -12,7 +12,7 @@ Vendorer helps you manage your inventory when selling to vendors by giving you c
   - Choose to repair using your guild bank funds (if available)
   - Optional chat messages to keep track of repair costs
 - **Easy Access**: Options available via minimap icon or addon compartment.
-- **Profile Support**: Different settings for different characters or share settings across characters.
+- **Account and Character**: A rule is on or off for your whole account, and each character can have its own choice.
 
 ### Compatibility
 - Works with Krowi's Extended Vendor UI ([CurseForge](https://www.curseforge.com/wow/addons/krowi-extended-vendor-ui) | [Wago](https://addons.wago.io/addons/krowi-extended-vendor-ui)) for the best experience

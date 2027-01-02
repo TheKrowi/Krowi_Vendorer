@@ -8,11 +8,12 @@ local itemQuality = addon.Objects.ItemQuality;
 local inventoryType = addon.Objects.InventoryType;
 local itemLocation = ItemLocation:CreateEmpty();
 
-criteriaType.Enum = addon.Util.Enum2{
-    "ItemLevel",
-    "Soulbound",
-    "Quality",
-    "InventoryType"
+-- Saved in the rules: a new one takes the next number, none changes or comes back
+criteriaType.Enum = {
+    ItemLevel = 1,
+    Soulbound = 2,
+    Quality = 3,
+    InventoryType = 4
 };
 
 local criteriaTypeList
@@ -22,7 +23,7 @@ local function GetCriteriaTypeText(_criteriaType)
             [criteriaType.Enum.ItemLevel] = addon.L["Item Level"],
             [criteriaType.Enum.Soulbound] = addon.L["Soulbound"],
             [criteriaType.Enum.Quality] = addon.L["Quality"],
-            [criteriaType.Enum.InventoryType] = addon.L["Inventory Type"],
+            [criteriaType.Enum.InventoryType] = addon.L["Item Slot"],
         };
     end
     return criteriaTypeList[_criteriaType];
@@ -50,6 +51,9 @@ do --[[ Rule evaluation functions ]]
 
     local function ItemLevel_Func(itemLevel, operator, value)
         local text = "Item level is " .. equalityOperator.List[operator] .. " " .. value;
+        if not itemLevel then
+            return false, text; -- The game tells nothing about some items, such as Mythic+ keystones
+        end
         -- A lowered item level would pass an upper limit, and good gear would be sold
         if operator <= equalityOperator.Enum.EqualTo and IsScaledDown() then
             return false, text .. " (" .. addon.L["Never met while scaled down"] .. ")";
@@ -114,12 +118,12 @@ do --[[ Rule validity checking ]]
         elseif condition.CriteriaType == criteriaType.Enum.Soulbound then
             return true, "";
         elseif condition.CriteriaType == criteriaType.Enum.Quality then
-            if condition.NumSelectedQualities == 0 then
-                return false, addon.L["At least one quality must be selected"];
+            if next(condition.Qualities or {}) == nil then
+                return false, desc .. addon.L["At least one quality must be selected"];
             end
         elseif condition.CriteriaType == criteriaType.Enum.InventoryType then
-            if condition.NumSelectedInventoryTypes == 0 then
-                return false, addon.L["At least one inventory type must be selected"];
+            if next(condition.InventoryTypes or {}) == nil then
+                return false, desc .. addon.L["At least one inventory type must be selected"];
             end
         end
         return true, "";

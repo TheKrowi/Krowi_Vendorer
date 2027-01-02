@@ -1,9 +1,8 @@
 <Ui>
-    <Script file="..\Libs\Krowi_Util\Options\Options.lua" />
-    <Script file="Defaults.lua" />
-
-    <Script file="General.lua" />
-    <Script file="AutoSell.lua" />
-    <Script file="AutoRepair.lua" />
-    <Script file="..\Libs\Krowi_Util\Options\Profiles.lua" />
+    <Script file="Window\Option.lua" />
+    <Script file="Window\BagItems.lua" />
+    <Script file="Window\RulePages.lua" />
+    <Script file="Window\Sections.lua" />
+    <Script file="Window\Window.lua" />
+    <Script file="Window\SettingsPage.lua" />
 </Ui>
