@@ -203,6 +203,23 @@ local bag = {
 }
 
 -- [[ Every row, in each language ]] --
+-- The German file has every English text, with the same {placeholders}
+do
+    local function Texts(language)
+        local texts = {}
+        for key, text in ReadFile("Localization/" .. language .. ".lua"):gmatch('\nL%["(.-)"%] = "(.-)"[\r\n]') do
+            local names = {}
+            for name in text:gmatch("{%a+}") do names[#names + 1] = name end
+            table.sort(names)
+            texts[key] = table.concat(names)
+        end
+        return texts
+    end
+    local english, german = Texts("enUS"), Texts("deDE")
+    for key, placeholders in pairs(english) do Check("German text " .. key, german[key], placeholders) end
+    for key in pairs(german) do Check("English text " .. key, english[key] ~= nil, true) end
+end
+
 for _, locale in ipairs({ "enUS", "deDE", "frFR" }) do
     local c = Client(locale, nil, bag)
     local a = c.Addon
