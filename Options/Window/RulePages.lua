@@ -433,7 +433,7 @@ local function ConditionBlock(rule, part)
     elseif part.CriteriaType == criteriaType.Enum.Quality then
         AddChoices(elements, part, "Qualities", L["Qualities"], itemQuality.List)
     elseif part.CriteriaType == criteriaType.Enum.InventoryType then
-        AddChoices(elements, part, "InventoryTypes", L["Item Slots"], inventoryType.List)
+        AddChoices(elements, part, "InventoryTypes", L["Item Slots"], inventoryType.GetChoices(part.InventoryTypes))
     end
     local problem = autoSellRule.GetConditionProblem(part)
     if problem then
@@ -495,7 +495,7 @@ local function Summary(rule)
         elseif part.CriteriaType == criteriaType.Enum.Quality then
             tinsert(conditions, L["Is of Quality"]:K_ReplaceVars{list = ChosenText(part.Qualities, itemQuality.List, L["Or List"])})
         elseif part.CriteriaType == criteriaType.Enum.InventoryType then
-            tinsert(conditions, L["Has Slot"]:K_ReplaceVars{list = ChosenText(part.InventoryTypes, inventoryType.List, L["Or List"])})
+            tinsert(conditions, L["Has Slot"]:K_ReplaceVars{list = ChosenText(part.InventoryTypes, inventoryType.GetChoices(part.InventoryTypes), L["Or List"])})
         end
     end
     local items = #types > 0 and ListText(types, L["Or List"]) or L["Summary Item"]
@@ -585,7 +585,7 @@ local function ConditionText(part)
     elseif part.CriteriaType == criteriaType.Enum.Quality then
         return text .. ": " .. ChosenText(part.Qualities, itemQuality.List)
     elseif part.CriteriaType == criteriaType.Enum.InventoryType then
-        return text .. ": " .. ChosenText(part.InventoryTypes, inventoryType.List)
+        return text .. ": " .. ChosenText(part.InventoryTypes, inventoryType.GetChoices(part.InventoryTypes))
     end
     return text
 end

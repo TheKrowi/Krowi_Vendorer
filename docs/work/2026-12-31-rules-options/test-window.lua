@@ -318,6 +318,9 @@ Check("another kind keeps nothing", tostring(rule.Conditions[1].Value) .. tostri
 c.Option("rules", "Condition"):Set(1)
 Check("back at item level, its number is back", rule.Conditions[1].Operator .. " " .. rule.Conditions[1].Value, "1 80")
 c.Option("rules", "Condition"):Set(4)
+local named = true
+for _, member in ipairs(c.Sub("rules", "Item Slots").Members) do named = named and not member:GetLabel():find("^Index") end
+Check("a slot the game has no name for is no choice", named, true)
 c.Option("rules", "Chest"):Set(true)
 Check("both chest slots at once", tostring(rule.Conditions[1].InventoryTypes[5]) .. tostring(rule.Conditions[1].InventoryTypes[20]), "truetrue")
 c.Option("rules", "Chest"):Set(false)
@@ -347,6 +350,11 @@ rule.Conditions[1].InventoryTypes[20] = true
 Check("one slot of two with a name", Has(c, "rules", "that has item slot Chest.|r"), true)
 for _, slot in ipairs({ 0, 1, 2, 10, 11, 19 }) do rule.Conditions[1].InventoryTypes[slot] = true end
 Check("it is no exception", Has(c, "rules", "any except Back"), true)
+c.Option("rules", "Remove This Condition"):Set()
+c.Option("rules", "Add Condition"):Set()
+c.Option("rules", "Condition"):Set(4)
+rule.Conditions[1].InventoryTypes[0] = true
+Check("one chosen before still shows", Has(c, "rules", "IndexNonEquipType"), true)
 c.Option("rules", "Remove This Condition"):Set()
 c.Flush()
 
