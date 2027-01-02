@@ -288,6 +288,9 @@ check("a newer file: on hold, kept, said", tostring(addon.Settings.Migrations.On
 newer = { SavedData = { Version = 2 }, Settings = { Version = 3, Account = {} } }
 addon = login(copy(newer), a)
 check("newer settings: on hold", addon.Settings.Migrations.OnHold, "newer")
+addon.SavedVariables.SavedData.SetJunk(5, true)
+check("newer settings: nothing sells, not the junk list either", addon.Data.AutoSell.CheckItemWithFeedback({ Link = 5 }), false)
+check("newer settings: nor on the sell list", addon.Data.AutoSell.IsOnHold(), true)
 
 -- [[ The switches ]] --
 addon, new = login({}, a)

@@ -10,8 +10,8 @@ for _, section in ipairs(window.Sections) do
     sections[section.Id] = section
 end
 
-local function GetElements(section)
-    local elements = section.Elements
+local function GetElements(section, forDefaults)
+    local elements = forDefaults and section.DefaultsElements or section.Elements
     if type(elements) == "function" then
         return elements()
     end
@@ -41,7 +41,7 @@ local function EachChanged(id, func)
             func(option)
         end
     end
-    for _, element in ipairs(GetElements(sections[id])) do
+    for _, element in ipairs(GetElements(sections[id], true)) do
         Check(element.Option)
         for _, row in ipairs(element.Rows or {}) do
             for i = 1, #element.Columns do

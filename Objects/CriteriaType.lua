@@ -51,6 +51,9 @@ do --[[ Rule evaluation functions ]]
 
     local function ItemLevel_Func(itemLevel, operator, value)
         local text = "Item level is " .. equalityOperator.List[operator] .. " " .. value;
+        if not itemLevel then
+            return false, text; -- The game tells nothing about some items, such as Mythic+ keystones
+        end
         -- A lowered item level would pass an upper limit, and good gear would be sold
         if operator <= equalityOperator.Enum.EqualTo and IsScaledDown() then
             return false, text .. " (" .. addon.L["Never met while scaled down"] .. ")";

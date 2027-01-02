@@ -22,8 +22,8 @@ Brief: [brief.md](brief.md). Status: building
 - Krowi_Util's `SavedData/` has never run in the game: it does here first, before its release.
 
 ## Proof
-- `git archive 38e5de7 Objects Data Options Globals.lua Krowi_Vendorer.lua` into a folder, then `lua51\lua.exe docs\work\2026-12-31-rules-options\test-conversion.lua <folder>`: 848 of 848 pass (Done when 1 to 9).
-- `lua51\lua.exe docs\work\2026-12-31-rules-options\test-window.lua`: 1156 of 1156 pass.
+- `git archive 38e5de7 Objects Data Options Globals.lua Krowi_Vendorer.lua` into a folder, then `lua51\lua.exe docs\work\2026-12-31-rules-options\test-conversion.lua <folder>`: 850 of 850 pass (Done when 1 to 9).
+- `lua51\lua.exe docs\work\2026-12-31-rules-options\test-window.lua`: 1504 of 1504 pass. It also holds every text of `deDE.lua` against `enUS.lua`.
 - The conversion on a copy of Krowi's own saved file: 4 rules, 49 ignored and 265 junk items and the settings carried over; 57,000 item checks over 38 characters, none different from 0.33.
 
 ## Follow-ups
@@ -36,3 +36,8 @@ None yet. After the beta: the four new conditions Krowi wants (item name, vendor
 | Taint review: an item that cannot load was asked for without end | `Options/Window/BagItems.lua` | An item's load callback also runs on failure: read its second argument |
 | Taint review: a rule change read the bags for a list the vendor had closed | `Options/Window/Window.lua` | `IsShown` stays true under a hidden parent, `IsVisible` does not |
 | Taint review: the About links open a `StaticPopup`, as in 0.33 | not here | Belongs in Krowi_PopupDialog |
+| Code review: a Mythic+ keystone in the bags stopped the preview and every page of a rule with an item level | `Objects/CriteriaType.lua` | `C_Item.GetItemInfo` can return nothing for an item that is loaded: a made-up bag needs one such item |
+| Code review: the sentence left out a slot that shares its name with one not chosen | `Options/Window/RulePages.lua` | Where two values show one text, every reader groups by text the same way |
+| Code review: junk-listed items still sold while only the settings were on hold | `Data/AutoSell.lua`, the sell list | "Nothing sells" is one question with one answer (`IsOnHold`), asked before any list |
+| Code review: Defaults of Preset Rules reached only the preset that was open | `Options/Window/Window.lua` | What a section counts and resets is not always what it shows |
+| Second taint review: clean. An item that loads but never counts as loaded could be asked for every frame | `Options/Window/BagItems.lua` | Ask for each item once per change of the bags |

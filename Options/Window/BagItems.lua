@@ -9,6 +9,7 @@ local L = addon.L
 -- for its rows on every change and on every letter typed in its search.
 local items
 local isStale = true -- to be read again
+local asked = {} -- item id -> true: asked to load since the bags last changed, so one the game never has is asked once
 
 -- The game may call back at once, in the middle of the reading, and also for an item it cannot load
 local function OnItemLoaded(_, success)
@@ -31,7 +32,8 @@ local function Read()
                     info.Color = color and {color.r, color.g, color.b}
                     info.IsSellable = select(11, C_Item.GetItemInfo(info.Id)) ~= 0
                     tinsert(items, info)
-                else
+                elseif not asked[item:GetItemID()] then
+                    asked[item:GetItemID()] = true
                     item:ContinueOnItemLoad(OnItemLoaded)
                 end
             end
@@ -42,7 +44,7 @@ end
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("BAG_UPDATE_DELAYED")
 frame:SetScript("OnEvent", function()
-    isStale = true
+    isStale, asked = true, {}
     window.RequestRefresh()
 end)
 

@@ -118,7 +118,7 @@ window.Sections = {
             {Text = L["Section Rules Help"]}
         }
     },
-    {Id = "presets", Name = L["Preset Rules"], Text = L["Section Presets"], Icon = icons .. "INV_Misc_Book_09", Elements = window.PresetElements},
+    {Id = "presets", Name = L["Preset Rules"], Text = L["Section Presets"], Icon = icons .. "INV_Misc_Book_09", Elements = window.PresetElements, DefaultsElements = window.PresetListElements},
     {Id = "preview", Name = L["Sell Preview"], Text = L["Section Preview"], Icon = icons .. "INV_Misc_Bag_08", Elements = window.PreviewElements},
     {Id = "messages", Name = L["Messages and Tooltip"], Text = L["Section Messages"], Icon = icons .. "INV_Misc_Note_01", Elements = messages},
     {Id = "repair", Name = L["Auto Repair"], Text = L["Section Repair"], Icon = icons .. "Trade_BlackSmithing", Elements = repair},

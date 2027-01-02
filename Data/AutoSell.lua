@@ -29,9 +29,13 @@ function autoSell.CheckRule(rule, itemInfo)
     return true;
 end
 
--- Nothing sells by the rules while the saved data could not be read (Settings/Migrations.lua)
+-- Nothing sells while the saved data could not be read (Settings/Migrations.lua), not what is on the junk list either
+function autoSell.IsOnHold()
+    return addon.Settings.Migrations.OnHold ~= nil;
+end
+
 local function CanSell(rule)
-    return not addon.Settings.Migrations.OnHold and rules.IsOnHere(rule);
+    return not autoSell.IsOnHold() and rules.IsOnHere(rule);
 end
 
 -- The first rule that is on for this character and matches the item
@@ -91,7 +95,7 @@ function autoSell.CheckItemWithFeedback(itemInfo)
     if savedData.Get("IgnoredItems")[itemId] then
         return false, {{addon.L["Ignore List"], false, {}}};
     end
-    if savedData.Get("JunkItems")[itemId] then
+    if not autoSell.IsOnHold() and savedData.Get("JunkItems")[itemId] then
         return true, {{addon.L["Junk List"], true, {}}};
     end
     return autoSell.CheckRulesWithFeedback(itemInfo);

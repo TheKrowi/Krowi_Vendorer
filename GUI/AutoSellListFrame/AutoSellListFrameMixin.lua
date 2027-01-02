@@ -244,6 +244,9 @@ local function ProcessItem(bag, slot, item)
 end
 
 local function PopulateListFrame()
+    if autoSell.IsOnHold() then
+        return;
+    end
     for bag = Enum.BagIndex.Backpack, Enum.BagIndex.ReagentBag do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
             local item = Item:CreateFromBagAndSlot(bag, slot);

@@ -33,7 +33,7 @@ Everything in `GUI/MerchantFrame/`, the sell and destroy loop, and the item tool
 
 ## Localization
 
-`Localization/enUS.lua`, `deDE.lua` (empty) and `Shared.lua`. In `enUS.lua` the code is above the `AUTOGENTOKEN` marker (line 4) and the CurseForge export below it; 0.29 appended its new string at the end of the file. New strings go below the marker; a merged work item's new strings then go to CurseForge with `krowi:localization`, without asking (`Krowi_ClaudeKit/WowPlaybook.md`, *Standing permissions*). `Shared.lua` aliases Blizzard global strings and finally sets `addon.L`.
+`Localization/enUS.lua`, `deDE.lua` (complete, and it stays so: a new string gets its German text in the same change; `test-window.lua` checks it) and `Shared.lua`. In `enUS.lua` the code is above the `AUTOGENTOKEN` marker (line 4) and the CurseForge export below it; 0.29 appended its new string at the end of the file. New strings go below the marker; a merged work item's new strings then go to CurseForge with `krowi:localization`, without asking (`Krowi_ClaudeKit/WowPlaybook.md`, *Standing permissions*). `Shared.lua` aliases Blizzard global strings and finally sets `addon.L`.
 
 ## Code style
 
@@ -63,5 +63,4 @@ Before an in-game check, run the kit's `Deploy.ps1 -WhatIf` and deploy, then `/r
 - The sell loop handles `BAG_UPDATE_DELAYED` but never registers it, so only the 0.2 s timer drives it.
 - The Ignore List and Junk List tabs hide the Merchant tab's controls by name (`HideMerchantInfo` in `GUI/MerchantFrame/MerchantFrame.lua`): a control Blizzard or Krowi's Extended Vendor UI adds there later shows over the lists until its name is added.
 - `JunkListFrameMixin.lua` and `IgnoreListFrameMixin.lua` keep one file-level `frame` that every frame's `OnLoad` overwrites.
-- Four texts used in code are missing from `enUS.lua`, so they cannot be translated: the list hints ("Left-click an item to add it to the ignore list." and its like). `enUS.lua` also keeps 9 texts no code uses.
 - The unfinished Auto Junk (junk by instance) and vendor grid code was removed on 2026-12-24; the last commit that holds it is `17b34eb`.

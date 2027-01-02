@@ -452,11 +452,15 @@ local function ListText(names, lastWord)
 end
 
 local function ChosenText(chosen, list, lastWord)
+    local choices, isChosen = Choices(list, list == itemQuality.List), {}
+    for _, choice in ipairs(choices) do -- Two slots share a name: either one is enough, as in the check boxes
+        isChosen[choice[2]] = isChosen[choice[2]] or chosen[choice[1]] or false
+    end
     local names, others, seen = {}, {}, {}
-    for _, choice in ipairs(Choices(list, list == itemQuality.List)) do
+    for _, choice in ipairs(choices) do
         if not seen[choice[2]] then
             seen[choice[2]] = true
-            tinsert(chosen[choice[1]] and names or others, choice[2])
+            tinsert(isChosen[choice[2]] and names or others, choice[2])
         end
     end
     if #others > 0 and #others <= 3 and #names > 6 then
@@ -631,5 +635,7 @@ end)
 window.PresetElements = UnlessOnHold(function()
     return opened.presets and PresetPage(opened.presets) or PresetList()
 end)
+
+window.PresetListElements = UnlessOnHold(PresetList) -- For Defaults, also while one preset is open
 
 window.PreviewElements = UnlessOnHold(window.PreviewTables)

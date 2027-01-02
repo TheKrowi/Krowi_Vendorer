@@ -83,7 +83,7 @@ local function Client(locale, saved, bag)
         IsBound = function() return e.Bag[current].Bound end, IsCosmeticItem = function() return false end,
         GetItemInfo = function(link)
             for _, item in ipairs(e.Bag) do
-                if item.Id == link or "link" .. item.Id == link then return item.Name, "", item.Quality, item.Level, 0, "", "", 1, "", 1, item.Price, item.Type, item.SubType, 0 end
+                if (item.Id == link or "link" .. item.Id == link) and not item.NoInfo then return item.Name, "", item.Quality, item.Level, 0, "", "", 1, "", 1, item.Price, item.Type, item.SubType, 0 end
             end
         end
     }
@@ -329,6 +329,27 @@ Check("no item type left", rule.ItemTypes, nil)
 c.Flush()
 Check("the sell list follows, once", c.List, 1)
 
+-- [[ A keystone, which the game tells nothing about ]] --
+c.Bag[#c.Bag + 1] = { Id = 11, Name = "Keystone", Quality = 4, Slot = 0, NoInfo = true }
+c.Events.BAG_UPDATE_DELAYED.OnOnEvent()
+c.Option("rules", "Add Condition"):Set()
+c.Option("rules", "Condition"):Set(1)
+c.Option("rules", "Comparison"):Set(1)
+c.Option("rules", "Item Level"):Set("80")
+Check("a keystone has no item level, the page opens", Has(c, "rules", "Plate Helm") and not Has(c, "rules", "Keystone"), true)
+Check("the preview too", Has(c, "preview", "Plate Helm") and not Has(c, "preview", "Keystone"), true)
+c.Bag[#c.Bag] = nil
+c.Events.BAG_UPDATE_DELAYED.OnOnEvent()
+
+-- [[ A converted rule with one of the two slots named Chest ]] --
+c.Option("rules", "Condition"):Set(4)
+rule.Conditions[1].InventoryTypes[20] = true
+Check("one slot of two with a name", Has(c, "rules", "that has item slot Chest.|r"), true)
+for _, slot in ipairs({ 0, 1, 2, 10, 11, 19 }) do rule.Conditions[1].InventoryTypes[slot] = true end
+Check("it is no exception", Has(c, "rules", "any except Back"), true)
+c.Option("rules", "Remove This Condition"):Set()
+c.Flush()
+
 -- [[ The switches, the list and back ]] --
 local choice = c.Option("rules", "On for This Character")
 choice:Set("Off")
@@ -360,7 +381,10 @@ c.Option("presets", "On for the Account"):Set(true)
 Check("a preset on: one changed", c.Config.ChangedCount("presets") .. tostring(sv().PresetSwitches.Junk), "1true")
 c.Option("presets", "On for This Character"):Set(false)
 Check("two changed", c.Config.ChangedCount("presets"), 2)
+c.Addon.Options.Window.OpenRule("presets", rules.Get("UnusableEquipment"))
+Check("still two changed, on the page of another", c.Config.ChangedCount("presets"), 2)
 c.Config.ResetSection("presets")
+c.Addon.Options.Window.OpenRule("presets", nil)
 Check("Defaults", c.Config.ChangedCount("presets") .. tostring(next(sv().PresetSwitches)) .. tostring(next(sv().CharacterList)), "0nilnil")
 c.Option("presets", "Open Rule", true):Set()
 Check("Unusable Equipment in words", c.Text("presets"):match("Item Slot: ([^\n]+)"), "any except Back")
